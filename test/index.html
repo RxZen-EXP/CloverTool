@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+<!-- SELF_UPDATE_E2E_MARKER -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="1.0.1">
+<meta name="theme-color" content="#0A0A0C">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CloverTool — Compagnon CloverPit</title>
+<style>
+/* ============================================================
+   CloverTool — Feuille de style unique
+   DA : casino / roguelite industriel, noir profond + néon rouge
+   ============================================================ */
+
+:root{
+  --bg:#0A0A0C;
+  --bg-2:#141418;
+  --panel:#1C1C22;
+  --panel-2:#212128;
+  --line:#2E2E38;
+  --line-soft:#26262F;
+  --red:#E50914;
+  --red-hi:#FF2A36;
+  --txt:#F2F2F5;
+  --muted:#A0A0B0;
+  --gold:#E6B34A;
+  --green:#3FBF7F;
+  --header-h:56px;
+  --banner-h:0px;
+  --drawer-w:286px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --radius:4px;
+  --shadow:0 18px 40px rgba(0,0,0,.55);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+
+html,body{height:100%;}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  /* Texture industrielle très discrète : deux trames croisées */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 4px);
+}
+
+body.locked{overflow:hidden;}
+
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:.02em;line-height:1.25;}
+p{margin:0 0 10px;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+img{max-width:100%;display:block;}
+::selection{background:var(--red);color:#fff;}
+
+/* Scrollbar sombre */
+*{scrollbar-width:thin;scrollbar-color:#3a3a46 transparent;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:#0d0d10;}
+::-webkit-scrollbar-thumb{background:#33333d;border-radius:8px;border:2px solid #0d0d10;}
+::-webkit-scrollbar-thumb:hover{background:var(--red);}
+
+/* ---------- Utilitaires ---------- */
+.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;}
+.muted{color:var(--muted);}
+.hidden{display:none !important;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+
+/* ============================================================
+   BANDEAU DE MISE À JOUR
+   ============================================================ */
+.update-banner{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:120;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:calc(8px + var(--safe-top)) 14px 8px;
+  min-height:var(--banner-h, 52px);
+  background:linear-gradient(180deg, #2a0508 0%, #170306 100%);
+  border-bottom:1px solid var(--red);
+  box-shadow:0 6px 24px rgba(229,9,20,.28), inset 0 -1px 0 rgba(255,42,54,.45);
+  transform:translate3d(0,-104%,0);
+  opacity:0;
+  visibility:hidden;
+  transition:transform .38s var(--ease),opacity .28s ease;
+  will-change:transform;
+}
+.update-banner.visible{transform:translate3d(0,0,0);opacity:1;visibility:visible;}
+.update-banner .banner-icon{
+  display:grid;place-items:center;
+  width:26px;height:26px;flex:0 0 auto;
+  border:1px solid rgba(255,42,54,.6);
+  background:rgba(229,9,20,.16);
+  color:var(--red-hi);
+  border-radius:3px;
+}
+.update-banner .banner-text{
+  font-size:.9rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  text-align:center;
+}
+.update-banner .banner-text strong{color:var(--red-hi);font-weight:800;}
+.update-banner .banner-actions{display:flex;gap:8px;flex:0 0 auto;}
+
+/* ============================================================
+   HEADER FIXE
+   ============================================================ */
+.app-header{
+  position:fixed;
+  top:var(--banner-h,0px);
+  left:0;right:0;
+  height:calc(var(--header-h) + var(--safe-top));
+  padding-top:var(--safe-top);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-left:12px;
+  padding-right:12px;
+  background:rgba(10,10,12,.92);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  transition:top .38s var(--ease);
+}
+.app-header::after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent, rgba(229,9,20,.55) 20%, rgba(229,9,20,.55) 80%, transparent);
+  opacity:.5;
+}
+
+.icon-btn{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:42px;height:42px;
+  flex:0 0 auto;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,#1F1F26 0%, #17171C 100%);
+  color:var(--txt);
+  transition:transform .18s var(--ease), border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-btn:hover{border-color:var(--red);background:linear-gradient(180deg,#26262E 0%,#1A1A20 100%);box-shadow:0 0 0 1px rgba(229,9,20,.25), 0 8px 20px rgba(0,0,0,.45);}
+.icon-btn:active{transform:scale(.94);}
+.icon-btn:focus-visible{outline:2px solid var(--red-hi);outline-offset:2px;}
+.icon-btn svg{width:20px;height:20px;display:block;}
+.icon-btn .dot{
+  position:absolute;top:-4px;right:-4px;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--red-hi);
+  border:2px solid var(--bg);
+  box-shadow:0 0 8px var(--red-hi);
+  animation:pulseDot 2.2s ease-in-out infinite;
+}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(.85);}}
+
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  pointer-events:none;
+  white-space:nowrap;
+}
+.brand-name{
+  font-size:1.06rem;
+  font-weight:900;
+  letter-spacing:.04em;
+  text-transform:none;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.brand-name .clover{color:var(--red);filter:drop-shadow(0 0 6px rgba(229,9,20,.55));}
+.brand-version{
+  font-size:.62rem;
+  font-weight:600;
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:2px;
+  padding:1px 4px;
+  letter-spacing:.06em;
+  background:#151519;
+}
+
+/* ============================================================
+   DRAWER (menu latéral gauche)
+   ============================================================ */
+.drawer-backdrop{
+  position:fixed;inset:0;
+  z-index:108;
+  background:rgba(0,0,0,.62);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .3s ease, visibility .3s ease;
+}
+.drawer-backdrop.visible{opacity:1;visibility:visible;}
+
+.drawer{
+  position:fixed;
+  top:0;bottom:0;left:0;
+  width:min(var(--drawer-w), 84vw);
+  z-index:110;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:8px;
+  padding:calc(16px + var(--safe-top)) 12px calc(14px + var(--safe-bottom));
+  background:linear-gradient(180deg,#101014 0%, #0C0C0F 100%);
+  border-right:1px solid var(--line);
+  box-shadow:var(--shadow);
+  transform:translate3d(-102%,0,0);
+  visibility:hidden;
+  transition:transform .36s var(--ease), visibility .36s var(--ease);
+  will-change:transform;
+  overflow-y:auto;
+}
+.drawer.open{transform:translate3d(0,0,0);visibility:visible;}
+.drawer::before{
+  content:"";
+  position:absolute;top:0;right:-1px;bottom:0;width:1px;
+  background:linear-gradient(180deg, rgba(229,9,20,.7), rgba(229,9,20,0) 45%);
+  opacity:.7;
+}
+
+.drawer-top{display:flex;flex-direction:column;gap:6px;min-height:0;}
+.drawer-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2px 6px 14px;
+  margin-bottom:4px;
+  border-bottom:1px solid var(--line-soft);
+}
+.drawer-head .brand-name{font-size:1rem;}
+.drawer-close{width:34px;height:34px;border:1px solid var(--line);border-radius:3px;display:grid;place-items:center;color:var(--muted);transition:.18s;}
+.drawer-close:hover{color:var(--txt);border-color:var(--red);}
+
+.drawer-section-label{
+  font-size:.62rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#6b6b7a;
+  font-weight:700;
+  padding:10px 10px 6px;
+}
+
+.drawer-nav{display:flex;flex-direction:column;gap:3px;}
+.drawer-nav a{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:11px 11px;
+  border:1px solid transparent;
+  border-left:2px solid transparent;
+  border-radius:3px;
+  color:var(--muted);
+  font-size:.9rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.drawer-nav a svg{width:17px;height:17px;flex:0 0 auto;opacity:.85;}
+.drawer-nav a .nav-sub{display:block;font-size:.68rem;font-weight:500;color:#6f6f7e;letter-spacing:0;line-height:1.3;margin-top:2px;}
+.drawer-nav a:hover{background:#181820;color:var(--txt);border-color:#26262f;}
+.drawer-nav a:active{transform:scale(.985);}
+.drawer-nav a.active{
+  background:linear-gradient(90deg, rgba(229,9,20,.16), rgba(229,9,20,.03));
+  border-left-color:var(--red);
+  border-color:rgba(229,9,20,.22);
+  color:var(--txt);
+}
+.drawer-nav a.active svg{color:var(--red-hi);opacity:1;}
+
+.drawer-bottom{
+  margin-top:auto;
+  padding-top:10px;
+  border-top:1px solid var(--line-soft);
+  display:flex;flex-direction:column;gap:8px;
+}
+.drawer-meta{
+  font-size:.66rem;
+  color:#6b6b7a;
+  line-height:1.6;
+  padding:0 10px 6px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+/* ============================================================
+   LAYOUT / VUES
+   ============================================================ */
+main{
+  padding-top:calc(var(--header-h) + var(--safe-top) + var(--banner-h,0px) + 18px);
+  padding-bottom:calc(48px + var(--safe-bottom));
+  padding-left:16px;
+  padding-right:16px;
+  max-width:1240px;
+  margin:0 auto;
+  transition:padding-top .38s var(--ease);
+  min-height:100vh;
+}
+
+.view{display:none;}
+.view.active{display:block;animation:viewIn .3s var(--ease) both;}
+@keyframes viewIn{from{opacity:0;transform:translate3d(0,10px,0);}to{opacity:1;transform:none;}}
+
+.page-head{margin-bottom:20px;}
+.page-head .eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.64rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--red-hi);
+  margin-bottom:8px;
+}
+.page-head .eyebrow::before{content:"";width:18px;height:2px;background:var(--red);display:block;}
+.page-head h1{font-size:clamp(1.5rem,4.4vw,2.1rem);letter-spacing:.01em;}
+.page-head p{color:var(--muted);font-size:.9rem;max-width:70ch;margin-top:8px;}
+
+/* KPI / stats */
+.stat-row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:12px 14px;
+  position:relative;
+  overflow:hidden;
+}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);opacity:.7;}
+.stat .k{font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;color:#7a7a89;font-weight:700;}
+.stat .v{font-size:1.32rem;font-weight:800;margin-top:3px;letter-spacing:-.01em;}
+.stat .v small{font-size:.7rem;color:var(--muted);font-weight:600;margin-left:3px;}
+
+/* ============================================================
+   CARTES / PANNEAUX
+   ============================================================ */
+.card{
+  background:linear-gradient(180deg,#1E1E25 0%,#191920 100%);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  position:relative;
+}
+.card-pad{padding:16px;}
+.card-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:.82rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#cfcfda;margin-bottom:12px;
+}
+.card-title::before{content:"";width:6px;height:6px;background:var(--red);display:block;transform:rotate(45deg);}
+
+/* ============================================================
+   BOUTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 14px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:linear-gradient(180deg,#22222A,#1A1A20);
+  color:var(--txt);
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  transition:transform .16s var(--ease),background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+}
+.btn:hover{border-color:#454554;background:linear-gradient(180deg,#292932,#1F1F26);}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn:focus-visible{outline:2px solid var(--red-hi);outline-offset:2px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn svg{width:15px;height:15px;}
+
+.btn-primary{
+  background:linear-gradient(180deg,var(--red) 0%,#B40710 100%);
+  border-color:#8F060D;
+  color:#fff;
+  box-shadow:0 6px 18px rgba(229,9,20,.28), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.btn-primary:hover{background:linear-gradient(180deg,var(--red-hi) 0%,var(--red) 100%);border-color:var(--red);box-shadow:0 8px 24px rgba(255,42,54,.4), inset 0 1px 0 rgba(255,255,255,.2);}
+.btn-ghost{background:transparent;border-color:#3a3a46;color:var(--muted);}
+.btn-ghost:hover{color:var(--txt);border-color:#55555f;background:#1b1b21;}
+.btn-sm{padding:6px 10px;font-size:.7rem;}
+.btn-block{width:100%;}
+.btn-danger{background:transparent;border-color:rgba(229,9,20,.55);color:#ff8087;}
+.btn-danger:hover{background:rgba(229,9,20,.12);border-color:var(--red);color:#fff;}
+
+/* ============================================================
+   FORMULAIRES
+   ============================================================ */
+.field{margin-bottom:14px;}
+.field label,.label{
+  display:block;
+  font-size:.68rem;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:#8b8b9a;
+  margin-bottom:6px;
+}
+.field .hint{font-size:.72rem;color:#6f6f7e;margin-top:5px;line-height:1.45;}
+input[type=text],input[type=number],input[type=password],input[type=search],input[type=url],select,textarea{
+  width:100%;
+  padding:10px 12px;
+  background:#0F0F13;
+  border:1px solid var(--line);
+  border-radius:3px;
+  color:var(--txt);
+  font-family:inherit;
+  font-size:.88rem;
+  transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  -webkit-appearance:none;
+  appearance:none;
+}
+select{
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A0A0B0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  background-size:16px;
+  padding-right:34px;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(229,9,20,.14);
+  background:#121216;
+}
+input::placeholder{color:#55555f;}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:22px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:#2b2b34;border-radius:3px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:var(--red);border:2px solid #1a1a20;box-shadow:0 0 0 1px rgba(229,9,20,.5);}
+input[type=range]::-moz-range-track{height:5px;background:#2b2b34;border-radius:3px;}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #1a1a20;border-radius:50%;background:var(--red);}
+
+.input-group{position:relative;display:flex;align-items:center;}
+.input-group input{padding-right:44px;}
+.input-group .reveal{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;display:grid;place-items:center;
+  border-radius:2px;color:var(--muted);
+}
+.input-group .reveal:hover{color:var(--txt);background:#1e1e25;}
+.input-group .reveal svg{width:17px;height:17px;}
+
+.grid-2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+.grid-3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+
+/* ============================================================
+   PAGE ACCUEIL — filtres & vidéos
+   ============================================================ */
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px;
+  margin-bottom:18px;
+  background:linear-gradient(180deg,#17171C,#131317);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  position:relative;
+  overflow:hidden;
+}
+.toolbar::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--red),transparent 55%);
+  opacity:.6;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  padding:7px 12px;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:#15151A;
+  transition:.18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip:hover{color:var(--txt);border-color:#464653;}
+.chip.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 14px rgba(229,9,20,.32);}
+.search-wrap{position:relative;flex:1 1 220px;max-width:330px;min-width:180px;}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#6f6f7e;pointer-events:none;}
+.search-wrap input{padding-left:32px;font-size:.82rem;padding-top:9px;padding-bottom:9px;}
+
+.video-grid{
+  display:grid;
+  gap:14px;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+}
+.video-card{
+  background:linear-gradient(180deg,#1D1D24 0%,#17171D 100%);
+  border:1px solid var(--line);
+  border-radius:5px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  transition:transform .22s var(--ease), border-color .22s ease, box-shadow .22s ease;
+  position:relative;
+}
+.video-card:hover{transform:translate3d(0,-3px,0);border-color:#41414e;box-shadow:0 14px 30px rgba(0,0,0,.5);}
+.video-card:hover .thumb-play{transform:translate(-50%,-50%) scale(1.08);background:var(--red-hi);}
+.video-card:hover .thumb-art{transform:scale(1.045);}
+
+.thumb{
+  position:relative;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  background:#0d0d10;
+  cursor:pointer;
+  border-bottom:1px solid var(--line);
+}
+.thumb-art{
+  position:absolute;inset:0;
+  transition:transform .5s var(--ease);
+  will-change:transform;
+}
+.thumb-art::after{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(255,42,54,.32), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.22) 0 6px, transparent 6px 12px);
+}
+.thumb-glyph{
+  position:absolute;
+  left:50%;top:46%;
+  transform:translate(-50%,-50%);
+  font-size:2.7rem;
+  line-height:1;
+  color:rgba(255,255,255,.14);
+  text-shadow:0 4px 30px rgba(0,0,0,.6);
+  pointer-events:none;
+}
+.thumb-play{
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:52px;height:52px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(229,9,20,.92);
+  border:2px solid rgba(255,255,255,.85);
+  color:#fff;
+  box-shadow:0 8px 26px rgba(0,0,0,.55);
+  transition:transform .22s var(--ease),background .22s ease;
+  pointer-events:none;
+}
+.thumb-play svg{width:20px;height:20px;margin-left:3px;}
+
+.badge{
+  position:absolute;
+  top:9px;left:9px;
+  z-index:2;
+  padding:4px 8px;
+  font-size:.58rem;
+  font-weight:800;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  background:var(--red);
+  color:#fff;
+  border-radius:2px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+}
+.badge.dark{background:rgba(10,10,12,.82);border:1px solid #3d3d49;color:#d8d8e2;}
+.duration{
+  position:absolute;
+  right:9px;bottom:9px;
+  z-index:2;
+  padding:2px 7px;
+  font-size:.66rem;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  background:rgba(8,8,10,.86);
+  border:1px solid #35353f;
+  border-radius:2px;
+  color:#e6e6ee;
+}
+.video-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:7px;flex:1;}
+.video-title{font-size:.94rem;font-weight:800;line-height:1.35;letter-spacing:.005em;}
+.video-meta{display:flex;align-items:center;gap:8px;font-size:.68rem;color:#77778a;font-weight:600;letter-spacing:.03em;text-transform:uppercase;}
+.video-meta .sep{width:3px;height:3px;background:#4a4a57;border-radius:50%;}
+.video-summary{font-size:.78rem;color:var(--muted);line-height:1.55;}
+.video-points{margin:2px 0 0;padding:0 0 0 0;list-style:none;display:flex;flex-direction:column;gap:5px;}
+.video-points li{position:relative;padding-left:14px;font-size:.74rem;color:#9a9aac;line-height:1.45;}
+.video-points li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;background:var(--red);transform:rotate(45deg);}
+.video-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #23232b;}
+.channel{font-size:.68rem;color:#6f6f7e;font-weight:700;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.empty-state{
+  padding:42px 20px;
+  text-align:center;
+  border:1px dashed #33333f;
+  border-radius:var(--radius);
+  color:var(--muted);
+  grid-column:1/-1;
+}
+.empty-state .big{font-size:1.6rem;margin-bottom:8px;display:block;opacity:.6;}
+
+/* ============================================================
+   MODALES
+   ============================================================ */
+.modal{
+  position:fixed;inset:0;
+  z-index:130;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(0,0,0,.78);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .26s ease, visibility .26s ease;
+}
+.modal.open{opacity:1;visibility:visible;}
+.modal-card{
+  width:100%;
+  max-width:860px;
+  max-height:calc(100vh - 36px);
+  overflow-y:auto;
+  background:linear-gradient(180deg,#1A1A21,#121216);
+  border:1px solid #35353f;
+  border-radius:6px;
+  box-shadow:0 30px 80px rgba(0,0,0,.75);
+  transform:translate3d(0,18px,0) scale(.985);
+  transition:transform .3s var(--ease);
+  position:relative;
+}
+.modal.open .modal-card{transform:none;}
+.modal-card.narrow{max-width:520px;}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;
+  background:rgba(16,16,20,.96);
+  backdrop-filter:blur(8px);
+  z-index:3;
+}
+.modal-head h3{font-size:.86rem;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.modal-close{width:34px;height:34px;border:1px solid var(--line);border-radius:3px;display:grid;place-items:center;color:var(--muted);transition:.18s;}
+.modal-close:hover{color:#fff;border-color:var(--red);background:rgba(229,9,20,.14);}
+.modal-close svg{width:16px;height:16px;}
+
+.player-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-bottom:1px solid var(--line);}
+.player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.player-info{padding:14px 16px 18px;}
+.player-info h3{font-size:1.05rem;margin-bottom:6px;}
+.player-info .video-summary{font-size:.84rem;}
+
+/* ============================================================
+   PANNEAU LATÉRAL DROIT (clé API IA)
+   ============================================================ */
+.panel-backdrop{
+  position:fixed;inset:0;z-index:118;
+  background:rgba(0,0,0,.6);
+  opacity:0;visibility:hidden;
+  transition:opacity .3s ease,visibility .3s ease;
+}
+.panel-backdrop.visible{opacity:1;visibility:visible;}
+
+.side-panel{
+  position:fixed;
+  top:0;right:0;bottom:0;
+  width:min(430px, 100vw);
+  z-index:122;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(180deg,#131318 0%,#0C0C0F 100%);
+  border-left:1px solid var(--line);
+  box-shadow:-24px 0 60px rgba(0,0,0,.6);
+  transform:translate3d(102%,0,0);
+  visibility:hidden;
+  transition:transform .38s var(--ease), visibility .38s var(--ease);
+  will-change:transform;
+}
+.side-panel.open{transform:translate3d(0,0,0);visibility:visible;}
+.side-panel::before{
+  content:"";position:absolute;left:-1px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(229,9,20,.75),rgba(229,9,20,0) 50%);
+}
+.side-panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(14px + var(--safe-top)) 14px 14px;
+  border-bottom:1px solid var(--line);
+  background:rgba(22,22,27,.7);
+}
+.side-panel-head .ttl{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:9px;}
+.side-panel-head .ttl svg{width:16px;height:16px;color:var(--red-hi);}
+.side-panel-body{
+  flex:1;
+  overflow-y:auto;
+  padding:16px 14px calc(22px + var(--safe-bottom));
+  -webkit-overflow-scrolling:touch;
+}
+.step{
+  display:flex;gap:11px;
+  padding-bottom:16px;
+  margin-bottom:16px;
+  border-bottom:1px solid #22222A;
+  position:relative;
+}
+.step:last-child{border-bottom:0;}
+.step.dead{display:none;}
+.step-num{
+  flex:0 0 auto;
+  width:24px;height:24px;
+  display:grid;place-items:center;
+  font-size:.7rem;font-weight:800;
+  color:#fff;
+  background:var(--red);
+  border-radius:2px;
+  margin-top:1px;
+}
+.step-body{flex:1;min-width:0;}
+.step-body .step-title{font-size:.76rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#c9c9d6;margin-bottom:8px;}
+
+.status-line{
+  display:flex;align-items:center;gap:7px;
+  font-size:.74rem;
+  color:var(--muted);
+  margin-top:8px;
+  line-height:1.45;
+}
+.status-line .led{width:7px;height:7px;border-radius:50%;background:#4a4a57;flex:0 0 auto;}
+.status-line .led.ok{background:var(--green);box-shadow:0 0 8px rgba(63,191,127,.7);}
+.status-line .led.err{background:var(--red-hi);box-shadow:0 0 8px rgba(255,42,54,.7);}
+.status-line .led.wait{background:var(--gold);box-shadow:0 0 8px rgba(230,179,74,.7);animation:pulseDot 1.2s ease-in-out infinite;}
+
+.progress{
+  height:5px;
+  background:#22222A;
+  border-radius:3px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress > span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--red),var(--red-hi));
+  box-shadow:0 0 12px rgba(255,42,54,.55);
+  transition:width .25s ease;
+}
+
+.model-list{
+  max-height:210px;
+  overflow-y:auto;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:#0F0F13;
+}
+.model-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 10px;
+  font-size:.72rem;
+  border-bottom:1px solid #1D1D24;
+  color:#b6b6c4;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.model-row:last-child{border-bottom:0;}
+.model-row .tick{color:var(--green);font-size:.7rem;flex:0 0 auto;}
+
+.notice{
+  font-size:.72rem;
+  line-height:1.55;
+  color:#9a9aac;
+  background:rgba(229,9,20,.06);
+  border:1px solid rgba(229,9,20,.22);
+  border-left:2px solid var(--red);
+  border-radius:2px;
+  padding:9px 11px;
+  margin-top:10px;
+}
+.notice.neutral{background:#16161C;border-color:#2C2C36;border-left-color:#4a4a57;color:#8f8f9f;}
+
+/* ============================================================
+   TABLEAUX
+   ============================================================ */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#131317;}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:420px;}
+thead th{
+  text-align:left;
+  padding:9px 11px;
+  font-size:.62rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#7d7d8d;
+  background:#1A1A20;
+  border-bottom:1px solid var(--line);
+  font-weight:800;
+  white-space:nowrap;
+}
+tbody td{padding:9px 11px;border-bottom:1px solid #212128;color:#c4c4d0;font-variant-numeric:tabular-nums;}
+tbody tr:last-child td{border-bottom:0;}
+tbody tr:hover td{background:#17171D;}
+td.num,th.num{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+tr.danger td{color:#ff9aa0;}
+tr.warn td{color:#e8c98a;}
+
+/* ============================================================
+   SYNERGIES
+   ============================================================ */
+.item-grid{display:grid;gap:11px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));}
+.item-card{
+  text-align:left;
+  background:linear-gradient(180deg,#1D1D24,#17171C);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+  transition:transform .2s var(--ease),border-color .2s ease,box-shadow .2s ease;
+  position:relative;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.item-card:hover{transform:translate3d(0,-2px,0);border-color:#43434f;box-shadow:0 10px 24px rgba(0,0,0,.45);}
+.item-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--rar,#4a4a57);}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.item-name{font-size:.85rem;font-weight:800;line-height:1.3;}
+.rar{
+  font-size:.55rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;border-radius:2px;
+  border:1px solid currentColor;
+  flex:0 0 auto;
+}
+.rar-commun{color:#8f8f9f;}
+.rar-rare{color:#5AA9FF;}
+.rar-epique{color:#B078FF;}
+.rar-legendaire{color:var(--gold);}
+.item-type{font-size:.62rem;letter-spacing:.11em;text-transform:uppercase;color:#6f6f7e;font-weight:700;}
+.item-desc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+.item-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px;}
+.tag{
+  font-size:.6rem;padding:2px 6px;border-radius:2px;
+  background:#22222A;border:1px solid #2E2E38;color:#8f8f9f;
+  font-weight:700;letter-spacing:.04em;
+}
+.combo-list{display:flex;flex-direction:column;gap:8px;}
+.combo-row{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:9px 11px;
+  background:#17171D;
+  border:1px solid #26262F;
+  border-radius:3px;
+  font-size:.78rem;
+  line-height:1.5;
+}
+.combo-row .rank{
+  flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;
+  background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.4);
+  color:var(--red-hi);font-size:.66rem;font-weight:800;border-radius:2px;
+}
+.combo-row strong{color:var(--txt);}
+
+/* ============================================================
+   SIMULATEUR
+   ============================================================ */
+.bars{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:grid;grid-template-columns:96px 1fr 84px;gap:9px;align-items:center;font-size:.72rem;}
+.bar-track{height:9px;background:#20202A;border-radius:2px;overflow:hidden;position:relative;}
+.bar-fill{height:100%;background:linear-gradient(90deg,#8F060D,var(--red-hi));transition:width .4s var(--ease);}
+.bar-fill.ok{background:linear-gradient(90deg,#1f7a4f,var(--green));}
+.bar-row .bar-label{color:#8b8b9a;font-weight:700;text-transform:uppercase;font-size:.62rem;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-row .bar-val{text-align:right;font-family:ui-monospace,Menlo,monospace;color:#c4c4d0;font-size:.7rem;white-space:nowrap;}
+
+canvas{display:block;width:100%;height:auto;}
+
+/* ============================================================
+   PARAMÈTRES
+   ============================================================ */
+.settings-stack{display:flex;flex-direction:column;gap:14px;}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 0;
+  border-bottom:1px solid #22222A;
+  flex-wrap:wrap;
+}
+.settings-row:last-child{border-bottom:0;}
+.settings-row .sr-label{font-size:.82rem;font-weight:700;}
+.settings-row .sr-sub{font-size:.72rem;color:#7a7a89;margin-top:2px;line-height:1.45;}
+.badge-version{
+  font-family:ui-monospace,Menlo,monospace;
+  font-size:.72rem;
+  padding:3px 8px;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:#15151A;
+  color:var(--txt);
+}
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+.toast-host{
+  position:fixed;
+  left:50%;
+  bottom:calc(20px + var(--safe-bottom));
+  transform:translateX(-50%);
+  z-index:200;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:center;
+  pointer-events:none;
+  width:min(420px, calc(100vw - 28px));
+}
+.toast{
+  display:flex;align-items:center;gap:9px;
+  width:100%;
+  padding:10px 13px;
+  background:rgba(24,24,30,.97);
+  border:1px solid #3a3a46;
+  border-left:2px solid var(--red);
+  border-radius:3px;
+  box-shadow:0 14px 36px rgba(0,0,0,.6);
+  font-size:.8rem;
+  font-weight:600;
+  animation:toastIn .3s var(--ease) both;
+}
+.toast.ok{border-left-color:var(--green);}
+.toast.err{border-left-color:var(--red-hi);}
+.toast.leaving{animation:toastOut .26s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translate3d(0,16px,0);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translate3d(0,10px,0);}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:640px){
+  :root{--header-h:54px;}
+  main{padding-left:12px;padding-right:12px;}
+  .brand-name{font-size:.95rem;}
+  .brand-version{display:none;}
+  .update-banner{padding-left:10px;padding-right:10px;}
+  .update-banner .banner-text{font-size:.8rem;}
+  .update-banner .banner-actions{width:100%;justify-content:center;}
+  .video-grid{grid-template-columns:1fr;}
+  .toolbar{padding:10px;}
+  .search-wrap{max-width:none;flex:1 1 100%;order:3;}
+  .bar-row{grid-template-columns:78px 1fr 72px;}
+  .modal{padding:10px;}
+  .modal-card{max-height:calc(100vh - 20px);}
+  .settings-row{align-items:flex-start;}
+}
+
+@media (max-width:380px){
+  .icon-btn{width:38px;height:38px;}
+  .step{padding-bottom:12px;margin-bottom:12px;}
+}
+
+/* Réduction des animations */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+  .video-card:hover{transform:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== BANDEAU MISE À JOUR ===================== -->
+<div id="updateBanner" class="update-banner" role="alert" aria-live="polite" aria-hidden="true">
+  <span class="banner-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 2v12"/><path d="m7 9 5 5 5-5"/><path d="M4 20h16"/></svg>
+  </span>
+  <span class="banner-text" id="updateBannerText">Nouvelle version disponible</span>
+  <span class="banner-actions">
+    <button class="btn btn-primary btn-sm" id="btnInstallUpdate" type="button">Installer</button>
+    <button class="btn btn-ghost btn-sm" id="btnLaterUpdate" type="button">Plus tard</button>
+  </span>
+</div>
+
+<!-- ===================== HEADER ===================== -->
+<header class="app-header">
+  <button class="icon-btn" id="btnMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+  </button>
+
+  <div class="brand">
+    <span class="brand-name">
+      <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
+      CloverTool
+    </span>
+    <span class="brand-version mono" id="headerVersion">v1.0.0</span>
+  </div>
+
+  <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m17 4 3 3"/><path d="m14 7 2.5 2.5"/></svg>
+    <span class="dot hidden" id="apiKeyDot" aria-hidden="true"></span>
+  </button>
+</header>
+
+<!-- ===================== DRAWER ===================== -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Navigation principale">
+  <div class="drawer-top">
+    <div class="drawer-head">
+      <span class="brand-name" style="font-size:.95rem;">
+        <svg class="clover" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/></svg>
+        CloverTool
+      </span>
+      <button class="drawer-close" id="btnDrawerClose" type="button" aria-label="Fermer le menu">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-section-label">Outils</div>
+    <nav class="drawer-nav" id="drawerNav">
+      <a href="#accueil" data-view="accueil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+        <span>Accueil<span class="nav-sub">Vidéos &amp; guides pratiques</span></span>
+      </a>
+      <a href="#calculateur" data-view="calculateur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>
+        <span>Probabilités &amp; Cotes<span class="nav-sub">Chances de tirage / risque</span></span>
+      </a>
+      <a href="#synergies" data-view="synergies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Synergies &amp; Objets<span class="nav-sub">Combos &amp; modificateurs</span></span>
+      </a>
+      <a href="#simulateur" data-view="simulateur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
+        <span>Simulateur Run / Dette<span class="nav-sub">Paliers &amp; gestion des tours</span></span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="drawer-bottom">
+    <nav class="drawer-nav">
+      <a href="#parametres" data-view="parametres">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span>Paramètres<span class="nav-sub">Version, GitHub, stockage</span></span>
+      </a>
+    </nav>
+    <div class="drawer-meta">
+      <span>CloverTool</span>
+      <span class="mono" id="drawerVersion">v1.0.0</span>
+      <span>·</span>
+      <span>Données locales</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ===================== CONTENU ===================== -->
+<main id="main">
+
+  <!-- ---------- ACCUEIL ---------- -->
+  <section class="view" id="view-accueil" aria-labelledby="h-accueil">
+    <div class="page-head">
+      <span class="eyebrow">Hub CloverPit</span>
+      <h1 id="h-accueil">Survis à la dette. Brise la machine.</h1>
+      <p>Guides vidéo vérifiés, stratégies de scaling et calculs de probabilités pour CloverPit. Filtre par niveau ou cherche un sujet précis (clover build, intérêts, patterns, rerolls).</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="videoFilters" role="tablist" aria-label="Filtrer les vidéos">
+        <button class="chip active" data-filter="all" role="tab" aria-selected="true" type="button">Tout</button>
+        <button class="chip" data-filter="debutant" role="tab" aria-selected="false" type="button">Débutant</button>
+        <button class="chip" data-filter="avance" role="tab" aria-selected="false" type="button">Stratégies avancées</button>
+        <button class="chip" data-filter="combo" role="tab" aria-selected="false" type="button">Combos &amp; Probabilités</button>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="videoSearch" placeholder="Rechercher une vidéo, un combo…" aria-label="Rechercher dans les vidéos" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="video-grid" id="videoGrid" aria-live="polite"></div>
+
+    <div class="card card-pad" style="margin-top:18px;">
+      <div class="card-title">Rappel mécanique</div>
+      <p class="muted" style="font-size:.82rem;margin:0;">
+        À chaque <strong style="color:var(--txt)">deadline</strong>, la dette augmente. Les gains de la machine doivent couvrir la somme due
+        avant la fin du tour : au-delà, la run s'arrête. Priorité absolue au <strong style="color:var(--txt)">scaling multiplicatif</strong>
+        (valeurs de symboles, multiplicateurs de pattern, charmes d'intérêts) plutôt qu'au gain immédiat. Utilise le calculateur pour
+        quantifier le risque réel d'un spin et le simulateur pour anticiper tes paliers de dette.
+      </p>
+    </div>
+  </section>
+
+  <!-- ---------- CALCULATEUR ---------- -->
+  <section class="view" id="view-calculateur" aria-labelledby="h-calc">
+    <div class="page-head">
+      <span class="eyebrow">Outil compagnon</span>
+      <h1 id="h-calc">Calculateur de probabilités &amp; cotes</h1>
+      <p>Modélise ta machine : chances d'alignement, espérance par spin, et probabilité réelle d'atteindre la dette avant la faillite (Monte-Carlo).</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card card-pad">
+        <div class="card-title">Paramètres de la machine</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcReels">Rouleaux</label>
+            <input type="number" id="calcReels" min="1" max="6" step="1" value="3" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="calcPaylines">Lignes payantes</label>
+            <input type="number" id="calcPaylines" min="1" max="20" step="1" value="3" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="calcSymbolsPerReel">Symboles distincts par rouleau</label>
+          <input type="number" id="calcSymbolsPerReel" min="2" max="30" step="1" value="7" inputmode="numeric">
+          <div class="hint">Nombre de symboles physiques sur un rouleau (le dénominateur de la probabilité).</div>
+        </div>
+
+        <div class="field">
+          <label for="calcTargetCopies">Occurrences du symbole visé <span class="muted">(par rouleau)</span></label>
+          <input type="number" id="calcTargetCopies" min="1" max="20" step="1" value="1" inputmode="numeric">
+          <div class="hint">Ex. : 1 clover sur 7 symboles → 14,3 % par rouleau.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcSpinCost">Mise par spin</label>
+            <input type="number" id="calcSpinCost" min="0.01" step="0.01" value="5" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="calcPayout">Gain par alignement</label>
+            <input type="number" id="calcPayout" min="0" step="0.01" value="900" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcBankroll">Trésorerie disponible</label>
+            <input type="number" id="calcBankroll" min="0" step="1" value="50" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="calcDebt">Dette à payer</label>
+            <input type="number" id="calcDebt" min="1" step="1" value="150" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="calcSpins">Spins max avant deadline</label>
+          <input type="number" id="calcSpins" min="1" max="500" step="1" value="30" inputmode="numeric">
+        </div>
+
+        <button class="btn btn-primary btn-block" id="calcRun" type="button" style="margin-top:4px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg>
+          Calculer les cotes
+        </button>
+      </div>
+
+      <div class="settings-stack">
+        <div class="card card-pad">
+          <div class="card-title">Résultats</div>
+          <div class="stat-row" id="calcStats"></div>
+          <div style="margin-top:14px;">
+            <div class="label" style="margin-bottom:8px;">Distribution des gains sur la run (Monte-Carlo)</div>
+            <canvas id="calcHisto" width="640" height="180" aria-label="Histogramme des résultats simulés"></canvas>
+            <div class="status-line"><span class="led ok"></span><span id="calcSimNote">Simulation en attente.</span></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-title">Lecture stratégique</div>
+          <div id="calcAdvice" class="combo-list">
+            <div class="combo-row"><span class="rank">i</span><span>Renseigne tes valeurs puis lance le calcul pour obtenir une recommandation de risque.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- SYNERGIES ---------- -->
+  <section class="view" id="view-synergies" aria-labelledby="h-syn">
+    <div class="page-head">
+      <span class="eyebrow">Base de données</span>
+      <h1 id="h-syn">Synergies &amp; objets</h1>
+      <p>Charmes, symboles et modificateurs : effets, raretés et combos qui font passer une run de « survivante » à « cassée ». Clique une carte pour voir ses synergies détaillées.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="itemFilters" role="tablist" aria-label="Filtrer par type">
+        <button class="chip active" data-type="all" type="button">Tout</button>
+        <button class="chip" data-type="charme" type="button">Charmes</button>
+        <button class="chip" data-type="symbole" type="button">Symboles</button>
+        <button class="chip" data-type="pattern" type="button">Patterns</button>
+        <button class="chip" data-type="modificateur" type="button">Modificateurs</button>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="itemSearch" placeholder="Chercher un objet, un effet…" aria-label="Rechercher un objet" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="item-grid" id="itemGrid" aria-live="polite"></div>
+
+    <div class="card card-pad" style="margin-top:18px;">
+      <div class="card-title">Combos de référence</div>
+      <div class="combo-list" id="comboList"></div>
+    </div>
+  </section>
+
+  <!-- ---------- SIMULATEUR ---------- -->
+  <section class="view" id="view-simulateur" aria-labelledby="h-sim">
+    <div class="page-head">
+      <span class="eyebrow">Optimisation</span>
+      <h1 id="h-sim">Simulateur de run &amp; dette</h1>
+      <p>Projette tes paliers de dette et le revenu par tour nécessaire. Identifie le tour où ton build décroche avant qu'il ne soit trop tard.</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card card-pad">
+        <div class="card-title">Configuration de la run</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="simStartDebt">Dette initiale</label>
+            <input type="number" id="simStartDebt" min="1" step="1" value="100" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="simGrowth">Croissance / palier (%)</label>
+            <input type="number" id="simGrowth" min="0" max="400" step="1" value="55" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="simIncome">Revenu moyen par tour</label>
+            <input type="number" id="simIncome" min="0" step="1" value="120" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="simCash">Cash actuel</label>
+            <input type="number" id="simCash" min="0" step="1" value="30" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="simRounds">Nombre de paliers</label>
+            <input type="number" id="simRounds" min="3" max="20" step="1" value="10" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="simInterest">Intérêts / tour (%)</label>
+            <input type="number" id="simInterest" min="0" max="100" step="1" value="10" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="simScale">Accélération de scaling par tour (%)</label>
+          <input type="number" id="simScale" min="0" max="200" step="1" value="40" inputmode="numeric">
+          <div class="hint">Croissance estimée de ton revenu grâce aux achats de charmes / upgrades.</div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="simRun" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
+          Simuler la run
+        </button>
+      </div>
+
+      <div class="settings-stack">
+        <div class="card card-pad">
+          <div class="card-title">Verdict</div>
+          <div id="simVerdict" class="combo-list">
+            <div class="combo-row"><span class="rank">i</span><span>Configure la run puis lance la simulation.</span></div>
+          </div>
+          <div class="bars" id="simBars" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-title">Paliers de dette</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tour</th>
+                  <th class="num">Dette</th>
+                  <th class="num">Revenu</th>
+                  <th class="num">Couverture</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="simTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- PARAMÈTRES ---------- -->
+  <section class="view" id="view-parametres" aria-labelledby="h-param">
+    <div class="page-head">
+      <span class="eyebrow">Application</span>
+      <h1 id="h-param">Paramètres</h1>
+      <p>Version, dépôt GitHub de mise à jour et gestion du stockage local. Le moteur d'auto-mise à jour remplace réellement le fichier <span class="mono">index.html</span> de l'application.</p>
+    </div>
+
+    <div class="settings-stack">
+      <div class="card card-pad">
+        <div class="card-title">Version &amp; mises à jour</div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">Version installée</div>
+            <div class="sr-sub">Dernière vérification : <span id="lastCheckLabel">jamais</span></div>
+          </div>
+          <span class="badge-version mono" id="settingsVersion">v1.0.0</span>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">Vérifier maintenant</div>
+            <div class="sr-sub">Interroge l'API GitHub (sans cache) et compare les versions.</div>
+          </div>
+          <button class="btn btn-ghost" id="btnCheckUpdate" type="button">Vérifier</button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">État du moteur</div>
+            <div class="sr-sub" id="updateEngineState">—</div>
+          </div>
+          <button class="btn btn-ghost" id="btnRepairUpdate" type="button">Ré-appliquer l'override</button>
+        </div>
+        <div class="notice neutral">
+          APK / WebView sans bridge natif : le nouveau code est conservé dans le stockage applicatif
+          (IndexedDB puis localStorage) et remplace le document au démarrage suivant. C'est le mode qui rend
+          la mise à jour « en un clic » possible depuis un simple fichier HTML exporté en APK.
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title">Dépôt GitHub (source de mise à jour)</div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="ghUser">Pseudo GitHub</label>
+            <input type="text" id="ghUser" placeholder="ex: monpseudo" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="ghRepo">Dépôt</label>
+            <input type="text" id="ghRepo" placeholder="ex: clovertool" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="ghFolder">Dossier</label>
+            <input type="text" id="ghFolder" placeholder="ex: app" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghBranch">Branche</label>
+            <input type="text" id="ghBranch" placeholder="main" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="ghToken">Token (fallback local)</label>
+            <div class="input-group">
+              <input type="password" id="ghToken" placeholder="ghp_… (optionnel)" autocomplete="off" spellcheck="false">
+              <button class="reveal" type="button" data-reveal="ghToken" aria-label="Afficher ou masquer le token">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="notice neutral">
+          Le token est d'abord lu depuis la ressource privée <span class="mono">GITHUB_TOKEN</span> (variable injectée par le wrapper natif,
+          balise meta ou bridge Android). Le champ ci-dessous n'est qu'un secours stocké localement sur cet appareil.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-primary" id="btnSaveGh" type="button">Enregistrer</button>
+          <button class="btn btn-ghost" id="btnTestGh" type="button">Tester la connexion</button>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title">Stockage local</div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">Cache &amp; configuration</div>
+            <div class="sr-sub">Efface localStorage, Cache Storage de l'app et l'override de mise à jour.</div>
+          </div>
+          <button class="btn btn-danger" id="btnResetStorage" type="button">Réinitialiser</button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">Réglages IA</div>
+            <div class="sr-sub" id="aiStorageState">Aucun fournisseur configuré.</div>
+          </div>
+          <button class="btn btn-ghost" id="btnClearAI" type="button">Effacer</button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">Journal des mises à jour</div>
+            <div class="sr-sub" id="updateLog">Aucune opération enregistrée.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title">À propos</div>
+        <p class="muted" style="font-size:.82rem;margin:0;">
+          CloverTool est un compagnon non officiel pour CloverPit. Application 100 % locale : un seul fichier
+          <span class="mono">index.html</span>, aucune dépendance bloquante, aucun appel réseau hors GitHub et fournisseurs IA configurés par toi.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== MODALE VIDÉO ===================== -->
+<div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="videoModalTitle">Lecteur</h3>
+      <button class="modal-close" type="button" data-close="videoModal" aria-label="Fermer le lecteur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="player-frame" id="playerFrame"></div>
+    <div class="player-info">
+      <h3 id="playerTitle">—</h3>
+      <div class="video-meta" id="playerMeta" style="margin-bottom:8px;"></div>
+      <p class="video-summary" id="playerSummary"></p>
+      <ul class="video-points" id="playerPoints"></ul>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-ghost btn-sm" id="playerExternal" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube</a>
+        <button class="btn btn-ghost btn-sm" type="button" data-close="videoModal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODALE OBJET ===================== -->
+<div class="modal" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">Objet</h3>
+      <button class="modal-close" type="button" data-close="itemModal" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="card-pad" id="itemModalBody"></div>
+  </div>
+</div>
+
+<!-- ===================== PANNEAU CLÉ API ===================== -->
+<div class="panel-backdrop" id="aiBackdrop"></div>
+<aside class="side-panel" id="aiPanel" aria-hidden="true" aria-labelledby="aiPanelTitle">
+  <div class="side-panel-head">
+    <span class="ttl" id="aiPanelTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m17 4 3 3"/><path d="m14 7 2.5 2.5"/></svg>
+      Clés API IA
+    </span>
+    <button class="modal-close" type="button" id="btnAiClose" aria-label="Fermer le panneau">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="side-panel-body">
+
+    <!-- Étape 1 -->
+    <div class="step" id="stepProvider">
+      <span class="step-num">1</span>
+      <div class="step-body">
+        <div class="step-title">Fournisseur IA</div>
+        <select id="aiProvider" aria-label="Fournisseur IA">
+          <option value="none">Aucun</option>
+          <option value="google">Google AI (Gemini)</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="mistral">Mistral AI</option>
+          <option value="xai">xAI (Grok)</option>
+        </select>
+        <div class="status-line"><span class="led" id="providerLed"></span><span id="providerHint">Aucun fournisseur sélectionné.</span></div>
+      </div>
+    </div>
+
+    <!-- Étape 2 -->
+    <div class="step dead" id="stepKey">
+      <span class="step-num">2</span>
+      <div class="step-body">
+        <div class="step-title">Clé API</div>
+        <div class="input-group">
+          <input type="password" id="aiKey" placeholder="Colle ta clé API ici" autocomplete="off" spellcheck="false" aria-label="Clé API">
+          <button class="reveal" type="button" data-reveal="aiKey" aria-label="Afficher ou masquer la clé">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="hint" id="aiKeyHint" style="margin-top:6px;">La clé reste sur cet appareil et n'est jamais envoyée ailleurs qu'au fournisseur choisi.</div>
+      </div>
+    </div>
+
+    <!-- Étape 3 -->
+    <div class="step dead" id="stepAnalyze">
+      <span class="step-num">3</span>
+      <div class="step-body">
+        <div class="step-title">Analyse des modèles</div>
+        <button class="btn btn-primary btn-block" id="btnAnalyze" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg>
+          Analyser la clé
+        </button>
+        <div class="progress" id="aiProgressWrap" hidden><span id="aiProgressBar"></span></div>
+        <div class="status-line"><span class="led" id="analyzeLed"></span><span id="analyzeStatus">En attente d'une clé.</span></div>
+      </div>
+    </div>
+
+    <!-- Étape 4 -->
+    <div class="step dead" id="stepModel">
+      <span class="step-num">4</span>
+      <div class="step-body">
+        <div class="step-title">Modèle actif</div>
+        <select id="aiModel" aria-label="Modèles validés" disabled>
+          <option value="">— Analyse requise —</option>
+        </select>
+        <div class="model-list" id="aiModelList" style="margin-top:10px;" hidden></div>
+        <button class="btn btn-primary btn-block" id="btnSaveAi" type="button" style="margin-top:12px;" disabled>
+          Enregistrer
+        </button>
+        <div class="status-line"><span class="led" id="saveLed"></span><span id="saveStatus">Aucun modèle sélectionné.</span></div>
+      </div>
+    </div>
+
+    <div class="notice" id="aiSavedNotice" hidden>
+      <strong>Configuration enregistrée.</strong> <span id="aiSavedDetail"></span>
+    </div>
+
+    <div class="notice neutral">
+      L'analyse envoie une micro-requête (« ping ») à chaque modèle listé par le fournisseur, puis ne conserve que ceux qui répondent
+      en HTTP 200. Les modèles obsolètes, non débloqués ou en erreur sont écartés automatiquement.
+    </div>
+  </div>
+</aside>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   CloverTool — Application compagnon CloverPit
+   Fichier unique : index.html
+   ============================================================ */
+
+/* ---------- Métadonnée de version (source de vérité) ---------- */
+const APP_VERSION = "1.0.1";
+
+/* ============================================================
+   0. CONSTANTES & RÉFÉRENCES DOM
+   ============================================================ */
+const APP_NAME = "CloverTool";
+const LS_PREFIX = "clovertool.";
+const LS = {
+  GH: "gh_config",
+  AI: "ai_config",
+  LAST_CHECK: "last_check",
+  UPDATE_LOG: "update_log"
+};
+const CACHE_NAME = "clovertool-app-v1";
+const CACHE_KEY_META = "__clovertool_meta__";
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+/* ============================================================
+   1. UTILITAIRES GÉNÉRAUX
+   ============================================================ */
+
+/** Stockage local tolérant aux erreurs (mode privé, quota, WebView restreint). */
+const Store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem(LS_PREFIX + key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (err) {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(LS_PREFIX + key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  },
+  remove(key) {
+    try { localStorage.removeItem(LS_PREFIX + key); } catch (err) { /* ignore */ }
+  },
+  clearAll() {
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.indexOf(LS_PREFIX) === 0)
+        .forEach((k) => localStorage.removeItem(k));
+    } catch (err) { /* ignore */ }
+  }
+};
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+
+function toNumber(id, fallback) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  const parsed = parseFloat(String(el.value).replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function toInt(id, fallback, min, max) {
+  let value = Math.round(toNumber(id, fallback));
+  if (typeof min === "number") value = Math.max(min, value);
+  if (typeof max === "number") value = Math.min(max, value);
+  return value;
+}
+
+const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const fmtInt = (n) => nf0.format(Math.round(n));
+const fmtNum = (n) => nf2.format(n);
+const fmtPct = (fraction, digits) => {
+  const d = typeof digits === "number" ? digits : 1;
+  return new Intl.NumberFormat("fr-FR", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d
+  }).format(fraction * 100) + " %";
+};
+
+/** Comparaison sémantique 1.0.1 > 1.0.0 (tolère préfixe v et suffixes). */
+function cmpVersion(a, b) {
+  const parse = (v) => String(v == null ? "" : v)
+    .trim()
+    .replace(/^v/i, "")
+    .split("+")[0]
+    .split("-")[0]
+    .split(".")
+    .map((part) => parseInt(part, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const na = pa[i] || 0;
+    const nb = pb[i] || 0;
+    if (na > nb) return 1;
+    if (na < nb) return -1;
+  }
+  return 0;
+}
+
+function debounce(fn, delay) {
+  let timer = null;
+  return function debounced() {
+    const args = arguments;
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(null, args), delay);
+  };
+}
+
+function haptic(ms) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(ms || 8);
+  } catch (err) { /* ignore */ }
+}
+
+/** Décodage base64 → texte UTF-8 (contenu GitHub). */
+function decodeBase64Utf8(b64) {
+  const clean = String(b64 || "").replace(/\s/g, "");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+/** Extraction de la version depuis un source index.html distant. */
+function extractVersion(html) {
+  const source = String(html || "");
+  const patterns = [
+    /APP_VERSION\s*=\s*["'`]([^"'`]+)["'`]/,
+    /<meta[^>]+name=["']app-version["'][^>]*content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]*name=["']app-version["']/i
+  ];
+  for (let i = 0; i < patterns.length; i++) {
+    const match = source.match(patterns[i]);
+    if (match && match[1]) return match[1].trim();
+  }
+  return null;
+}
+
+/** Affichage d'un toast (feedback non bloquant). */
+function toast(message, type, duration) {
+  const host = $("#toastHost");
+  if (!host) return;
+  const node = document.createElement("div");
+  node.className = "toast" + (type ? " " + type : "");
+  node.setAttribute("role", "status");
+  node.textContent = message;
+  host.appendChild(node);
+  const life = typeof duration === "number" ? duration : 3400;
+  setTimeout(() => {
+    node.classList.add("leaving");
+    setTimeout(() => node.remove(), 300);
+  }, life);
+}
+
+/* ---------- Verrou de défilement (drawer / panneaux / modales) ---------- */
+const scrollLock = { count: 0 };
+function lockScroll() {
+  scrollLock.count += 1;
+  document.body.classList.add("locked");
+}
+function unlockScroll() {
+  scrollLock.count = Math.max(0, scrollLock.count - 1);
+  if (scrollLock.count === 0) document.body.classList.remove("locked");
+}
+
+/* ============================================================
+   2. NAVIGATION : DRAWER, ROUTEUR, PANNEAU API
+   ============================================================ */
+const VIEWS = ["accueil", "calculateur", "synergies", "simulateur", "parametres"];
+const ui = {
+  drawerOpen: false,
+  aiOpen: false,
+  modalOpen: null
+};
+
+function openDrawer() {
+  if (ui.drawerOpen) return;
+  ui.drawerOpen = true;
+  $("#drawer").classList.add("open");
+  $("#drawer").setAttribute("aria-hidden", "false");
+  $("#drawerBackdrop").classList.add("visible");
+  $("#btnMenu").setAttribute("aria-expanded", "true");
+  lockScroll();
+}
+
+function closeDrawer() {
+  if (!ui.drawerOpen) return;
+  ui.drawerOpen = false;
+  $("#drawer").classList.remove("open");
+  $("#drawer").setAttribute("aria-hidden", "true");
+  $("#drawerBackdrop").classList.remove("visible");
+  $("#btnMenu").setAttribute("aria-expanded", "false");
+  unlockScroll();
+}
+
+function openAiPanel() {
+  if (ui.aiOpen) return;
+  ui.aiOpen = true;
+  $("#aiPanel").classList.add("open");
+  $("#aiPanel").setAttribute("aria-hidden", "false");
+  $("#aiBackdrop").classList.add("visible");
+  $("#btnApiKey").setAttribute("aria-expanded", "true");
+  lockScroll();
+  setTimeout(() => { $("#aiProvider").focus({ preventScroll: true }); }, 260);
+}
+
+function closeAiPanel() {
+  if (!ui.aiOpen) return;
+  ui.aiOpen = false;
+  $("#aiPanel").classList.remove("open");
+  $("#aiPanel").setAttribute("aria-hidden", "true");
+  $("#aiBackdrop").classList.remove("visible");
+  $("#btnApiKey").setAttribute("aria-expanded", "false");
+  unlockScroll();
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  ui.modalOpen = id;
+  modal.classList.add("open");
+  lockScroll();
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove("open");
+  if (ui.modalOpen === id) ui.modalOpen = null;
+  unlockScroll();
+  if (id === "videoModal") {
+    const frame = $("#playerFrame");
+    if (frame) frame.innerHTML = "";
+  }
+}
+
+function currentRoute() {
+  const hash = (location.hash || "").replace(/^#\/?/, "").split("?")[0];
+  return VIEWS.indexOf(hash) >= 0 ? hash : "accueil";
+}
+
+function setView(view, options) {
+  const opts = options || {};
+  const target = VIEWS.indexOf(view) >= 0 ? view : "accueil";
+  VIEWS.forEach((name) => {
+    const section = document.getElementById("view-" + name);
+    if (section) section.classList.toggle("active", name === target);
+  });
+  $$("#drawerNav a, .drawer-bottom .drawer-nav a").forEach((link) => {
+    link.classList.toggle("active", link.dataset.view === target);
+  });
+  if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: opts.instant ? "auto" : "smooth" });
+  if (opts.history !== false && (location.hash || "") !== "#" + target) {
+    try {
+      history.replaceState(null, "", "#" + target);
+    } catch (err) {
+      location.hash = target;
+    }
+  }
+  closeDrawer();
+}
+
+/* ============================================================
+   3. HUB VIDÉOS
+   ============================================================ */
+const VIDEO_CATEGORY = {
+  STRATÉGIE: "linear-gradient(135deg,#3c0a10 0%,#16161b 55%,#2a0a10 100%)",
+  ASTUCE: "linear-gradient(135deg,#2b1d08 0%,#16161b 55%,#3a2408 100%)",
+  MÉCANIQUES: "linear-gradient(135deg,#0d2033 0%,#121418 55%,#0a2a26 100%)",
+  OPTIMISATION: "linear-gradient(135deg,#211334 0%,#141418 55%,#2c1030 100%)",
+  COMBOS: "linear-gradient(135deg,#33070f 0%,#171018 55%,#3d0a1a 100%)"
+};
+
+/* Données des vidéos : identifiants YouTube réels, durées documentées.
+   `duration: null` → le badge affiche « VOD » plutôt qu'une durée inventée. */
+const VIDEOS = [
+  {
+    id: "A1_IHoQlSBE",
+    title: "Guide pas à pas : runs infinies (débutant → pro)",
+    channel: "CloverPit Guides",
+    category: "STRATÉGIE",
+    level: "avance",
+    duration: "2:42:00",
+    summary: "Masterclass complète qui déroule chaque décision d'une run neuve jusqu'à E+15 et au-delà.",
+    points: [
+      "Le loop exact : valeurs de symboles → patterns → multiplicateurs → intérêts",
+      "Quand doubler une valeur de symbole sans casser la couverture de dette",
+      "Gestion des appels téléphoniques et des rerolls en fin de deadline"
+    ]
+  },
+  {
+    id: "fxpadL25q2Q",
+    title: "Gagner chaque run : guide complet des mécaniques",
+    channel: "Not Your Grandpa's Gaming",
+    category: "MÉCANIQUES",
+    level: "debutant",
+    duration: null,
+    summary: "Décomposition des mécaniques de base, puis build étape par étape pour des runs sans fin.",
+    points: [
+      "Choix de charmes des trois premières deadlines",
+      "Empiler valeurs de symboles et tickets avant de viser les patterns",
+      "Pourquoi la survie passe par le scaling et non par le gain immédiat"
+    ]
+  },
+  {
+    id: "pnMBqrmnoUk",
+    title: "Premier contact : la boucle de dette expliquée",
+    channel: "Retromation",
+    category: "MÉCANIQUES",
+    level: "debutant",
+    duration: "≈ 38 min",
+    summary: "Découverte du jeu et de la logique de deadline : ce que la machine attend réellement de toi.",
+    points: [
+      "Comprendre la dette croissante avant de vouloir optimiser",
+      "Le système de tiroir (drawer) et son intérêt stratégique",
+      "Erreurs de débutant qui terminent la run au tour 3"
+    ]
+  },
+  {
+    id: "XcZec2GC8fo",
+    title: "Build clover intégral : tout miser sur le symbole",
+    channel: "apqLIVE",
+    category: "COMBOS",
+    level: "combo",
+    duration: "≈ 1 h 39",
+    summary: "Construction d'une run entièrement dédiée au symbole clover, du premier charme au scaling quintillion.",
+    points: [
+      "Priorité aux multiplicateurs de pattern avant la valeur brute",
+      "Gestion de l'espace de charmes quand la synergie sature",
+      "Intérêts composés : le vrai moteur du scaling tardif"
+    ]
+  },
+  {
+    id: "rHY9-xhnFX4",
+    title: "Charmes sacrés infinis : la synergie qui boucle",
+    channel: "apqLIVE",
+    category: "COMBOS",
+    level: "combo",
+    duration: null,
+    summary: "Run live centrée sur la génération de charmes sacrés et la boucle de duplication.",
+    points: [
+      "Condition de déclenchement des charmes sacrés",
+      "Ordre d'achat pour ne jamais perdre le momentum",
+      "Comment sécuriser la dette pendant la montée en puissance"
+    ]
+  },
+  {
+    id: "sRNGg-YtcR4",
+    title: "Stratégie de pièces infinies (diamants + triggers)",
+    channel: "CloverPit Blitz",
+    category: "OPTIMISATION",
+    level: "combo",
+    duration: null,
+    summary: "Exploitation d'un pattern unique scoré plusieurs fois via les déclencheurs additionnels.",
+    points: [
+      "Maximiser les rerolls sur un pattern à déclencheurs",
+      "Pourquoi un seul pattern vaut mieux que trois moyens",
+      "Risque de sur-investissement avant la deadline suivante"
+    ]
+  },
+  {
+    id: "G4RYbV07CFw",
+    title: "100 % CloverPit : fins, événements et charmes rares",
+    channel: "Skoottie",
+    category: "OPTIMISATION",
+    level: "avance",
+    duration: "≈ 1 h 29",
+    summary: "Complétion intégrale : vraie fin, événements téléphoniques forcés et grind des cartes holographiques.",
+    points: [
+      "Déclencher les événements téléphoniques au bon moment",
+      "Mécanique des disquettes et préparation de la vraie fin",
+      "Runs de synergie Hamsa pour les collections"
+    ]
+  },
+  {
+    id: "5rSpkiyEyOM",
+    title: "Tips début de run — partie 2",
+    channel: "DanVersusEverything",
+    category: "ASTUCE",
+    level: "debutant",
+    duration: null,
+    summary: "Suite des astuces de première partie : les réflexes qui évitent les runs mortes dès la deadline 1.",
+    points: [
+      "Quels charmes refuser en début de run",
+      "Budget à garder pour les rerolls",
+      "Lecture du tiroir avant de relancer la machine"
+    ]
+  }
+];
+
+const videoState = { filter: "all", query: "" };
+
+function matchesVideo(video, filter, query) {
+  const byFilter = filter === "all" || video.level === filter;
+  if (!byFilter) return false;
+  if (!query) return true;
+  const haystack = (video.title + " " + video.summary + " " + video.category + " " + video.channel + " " + video.points.join(" ")).toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.indexOf(word) >= 0);
+}
+
+function renderVideos() {
+  const grid = $("#videoGrid");
+  if (!grid) return;
+  const list = VIDEOS.filter((video) => matchesVideo(video, videoState.filter, videoState.query));
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state"><span class="big">♣</span>Aucune vidéo ne correspond à cette recherche.<br><span class="muted" style="font-size:.78rem;">Essaie « clover », « dette », « intérêts » ou réinitialise les filtres.</span></div>';
+    return;
+  }
+
+  grid.innerHTML = list.map((video) => {
+    const art = VIDEO_CATEGORY[video.category] || VIDEO_CATEGORY.STRATÉGIE;
+    const duration = video.duration || "VOD";
+    return '' +
+      '<article class="video-card">' +
+        '<div class="thumb" data-play="' + escapeHtml(video.id) + '" role="button" tabindex="0" aria-label="Lire : ' + escapeHtml(video.title) + '">' +
+          '<div class="thumb-art" style="background:' + art + '"></div>' +
+          '<span class="thumb-glyph" aria-hidden="true">♣</span>' +
+          '<span class="badge">' + escapeHtml(video.category) + '</span>' +
+          '<span class="duration mono">' + escapeHtml(duration) + '</span>' +
+          '<span class="thumb-play" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
+          '</span>' +
+        '</div>' +
+        '<div class="video-body">' +
+          '<h3 class="video-title">' + escapeHtml(video.title) + '</h3>' +
+          '<div class="video-meta"><span>' + escapeHtml(video.level === "debutant" ? "Débutant" : video.level === "avance" ? "Avancé" : "Combos") + '</span><span class="sep"></span><span>' + escapeHtml(duration) + '</span></div>' +
+          '<p class="video-summary">' + escapeHtml(video.summary) + '</p>' +
+          '<ul class="video-points">' + video.points.map((point) => '<li>' + escapeHtml(point) + '</li>').join("") + '</ul>' +
+          '<div class="video-foot">' +
+            '<span class="channel">' + escapeHtml(video.channel) + '</span>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-play="' + escapeHtml(video.id) + '">Regarder</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }).join("");
+}
+
+function openVideo(id) {
+  const video = VIDEOS.filter((v) => v.id === id)[0];
+  if (!video) return;
+  const frame = $("#playerFrame");
+  frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(video.id) +
+    '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + escapeHtml(video.title) +
+    '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+  $("#videoModalTitle").textContent = video.category;
+  $("#playerTitle").textContent = video.title;
+  $("#playerMeta").innerHTML = '<span>' + escapeHtml(video.channel) + '</span><span class="sep"></span><span>' + escapeHtml(video.duration || "VOD") + '</span><span class="sep"></span><span>' + escapeHtml(video.level === "debutant" ? "Débutant" : video.level === "avance" ? "Avancé" : "Combos") + '</span>';
+  $("#playerSummary").textContent = video.summary;
+  $("#playerPoints").innerHTML = video.points.map((point) => '<li>' + escapeHtml(point) + '</li>').join("");
+  $("#playerExternal").href = "https://www.youtube.com/watch?v=" + encodeURIComponent(video.id);
+  openModal("videoModal");
+}
+
+/* ============================================================
+   4. BASE DE DONNÉES : SYNERGIES & OBJETS
+   ============================================================ */
+const RARITY_LABEL = { commun: "Commun", rare: "Rare", epique: "Épique", legendaire: "Légendaire" };
+
+const ITEMS = [
+  {
+    id: "hamsa", name: "Main de Hamsa", type: "charme", rarity: "legendaire",
+    effect: "Chaque alignement gagnant augmente définitivement la valeur des symboles impliqués.",
+    tags: ["valeur", "permanent", "scaling"],
+    synergies: ["À combiner avec un pattern à déclencheurs pour multiplier les incréments par tour.", "Devient incontrôlable avec les charmes de duplication : sécurise la dette avant.", "Meilleur en milieu de run, quand les alignements sont déjà fréquents."]
+  },
+  {
+    id: "trefle", name: "Trèfle (Clover)", type: "symbole", rarity: "epique",
+    effect: "Symbole central des builds de scaling : sa valeur grimpe et se propage aux patterns clover.",
+    tags: ["clover", "pattern", "valeur"],
+    synergies: ["Clover + multiplicateur de pattern : chaque alignement amplifie la valeur suivante.", "Faible base : il faut au moins 2 charmes de support avant d'en faire la colonne vertébrale.", "Aime les rerolls ciblés pour forcer l'alignement au bon moment."]
+  },
+  {
+    id: "fer-a-cheval", name: "Fer à cheval", type: "charme", rarity: "rare",
+    effect: "Améliore la probabilité d'apparition d'un symbole favori sur les rouleaux.",
+    tags: ["chance", "probabilité", "symbole"],
+    synergies: ["Empile 2 exemplaires pour rendre un alignement quasi systématique.", "Combiné à un pattern unique scoré plusieurs fois, il casse l'économie du jeu.", "À éviter si ta valeur de symbole est encore trop basse : tu gagnes souvent peu."]
+  },
+  {
+    id: "chat-porte-bonheur", name: "Chat porte-bonheur", type: "charme", rarity: "rare",
+    effect: "Génère des pièces passives à chaque spin, indépendamment du résultat.",
+    tags: ["passif", "pièces", "économie"],
+    synergies: ["Idéal en début de run pour financer les rerolls.", "S'efface face aux builds multiplicatifs en milieu de partie : prévois de le remplacer.", "Synergie forte avec les charmes d'intérêts (revenu stable = intérêts réguliers)."]
+  },
+  {
+    id: "billet", name: "Ticket doré", type: "modificateur", rarity: "epique",
+    effect: "Les gains d'un tour peuvent être convertis en multiplicateur permanent pour le suivant.",
+    tags: ["multiplicateur", "temporaire", "risque"],
+    synergies: ["À activer quand la dette du prochain palier est déjà couverte.", "Dangereux en fin de deadline : ne convertis jamais ta couverture.", "Combiné aux intérêts, il transforme un surplus en courbe exponentielle."]
+  },
+  {
+    id: "interet", name: "Livret d'intérêts", type: "charme", rarity: "epique",
+    effect: "Verse un pourcentage du cash non dépensé à la fin de chaque tour.",
+    tags: ["intérêts", "économie", "scaling"],
+    synergies: ["Le duo gagnant : intérêts + multiplicateur de gain plutôt que gain brut.", "Ne dépense pas tout : garder du cash est une décision offensive.", "Devient le moteur principal après 6-7 paliers."]
+  },
+  {
+    id: "diamant", name: "Diamant", type: "symbole", rarity: "rare",
+    effect: "Symbole à haute valeur unitaire, souvent utilisé comme déclencheur de pattern.",
+    tags: ["diamant", "pattern", "déclencheur"],
+    synergies: ["Diamant + déclencheurs : un pattern scoré plusieurs fois par spin.", "Fonctionne mieux avec peu de symboles distincts sur les rouleaux.", "Complémentaire d'un build clover pour couvrir les spins sans alignement."]
+  },
+  {
+    id: "citron", name: "Citron", type: "symbole", rarity: "commun",
+    effect: "Symbole fréquent et bon marché, utile pour stabiliser les gains précoces.",
+    tags: ["fréquent", "early", "stable"],
+    synergies: ["Base saine pour les deux premiers paliers, à recycler ensuite.", "Synergie avec les charmes de chance : fréquence élevée = revenus réguliers.", "Ne scale pas : ne construis pas de run entière dessus."]
+  },
+  {
+    id: "pattern-ligne", name: "Pattern Ligne", type: "pattern", rarity: "commun",
+    effect: "Paie lorsque tous les rouleaux affichent le même symbole sur la ligne active.",
+    tags: ["ligne", "alignement", "base"],
+    synergies: ["Le plus simple à déclencher ; sert de socle aux multiplicateurs.", "Avec 3 rouleaux et 7 symboles, la base d'alignement est de ~0,3 % par ligne.", "À évaluer avec le calculateur avant d'investir dedans."]
+  },
+  {
+    id: "pattern-bloc", name: "Pattern Bloc", type: "pattern", rarity: "rare",
+    effect: "Paie sur des groupes de symboles adjacents plutôt que sur une ligne unique.",
+    tags: ["bloc", "zone", "couverture"],
+    synergies: ["Couverture supérieure au pattern ligne sur les machines larges.", "Plus sensible au nombre de rouleaux : recalcule les cotes après changement.", "Synergie avec les charmes de duplication d'alignement."]
+  },
+  {
+    id: "pattern-clover", name: "Pattern Clover", type: "pattern", rarity: "epique",
+    effect: "Multiplie la valeur de tous les trèfles alignés sur le tour.",
+    tags: ["clover", "multiplicateur", "build"],
+    synergies: ["Cœur du build clover : monte-le avant d'acheter d'autres charmes.", "Chaque niveau supplémentaire change radicalement la courbe de dette.", "Combiné à Hamsa, la valeur ne redescend plus."]
+  },
+  {
+    id: "reroll", name: "Jeton de reroll", type: "modificateur", rarity: "rare",
+    effect: "Relance un rouleau unique en conservant les autres en place.",
+    tags: ["reroll", "contrôle", "prise-de-risque"],
+    synergies: ["Permet de forcer un alignement quand deux rouleaux sont déjà bons.", "Rentable uniquement si le gain espéré dépasse le coût du jeton.", "À garder pour les derniers spins d'un palier serré."]
+  },
+  {
+    id: "duplicate", name: "Duplication", type: "charme", rarity: "legendaire",
+    effect: "Copie l'effet du charme adjacent à chaque déclenchement.",
+    tags: ["duplication", "combo", "explosif"],
+    synergies: ["Copie un charme de valeur ou d'intérêts : effet doublé sans coût d'emplacement supplémentaire.", "Attention à l'ordre d'emplacement, la copie est directionnelle.", "Le combo le plus instable du jeu : surveille ta dette pendant la montée."]
+  },
+  {
+    id: "deadline", name: "Deadline", type: "modificateur", rarity: "commun",
+    effect: "La dette augmente à chaque palier ; son montant est affiché avant la fin du tour.",
+    tags: ["dette", "pression", "tour"],
+    synergies: ["Négocie toujours la couverture du palier suivant avant d'investir.", "Anticipe avec le simulateur : la croissance est rarement linéaire.", "Un palier survécu de justesse coûte plus cher que deux paliers confortables."]
+  },
+  {
+    id: "tiroir", name: "Tiroir (Drawer)", type: "modificateur", rarity: "rare",
+    effect: "Donne accès à des objets conservés hors machine, activables au bon moment.",
+    tags: ["inventaire", "contrôle", "survie"],
+    synergies: ["Stocke-y de quoi couvrir une deadline critique.", "Ne remplis pas le tiroir d'objets de gain immédiat.", "Synergie avec les charmes conditionnels (déclenchés à l'ouverture)."]
+  },
+  {
+    id: "telephone", name: "Appel téléphonique", type: "modificateur", rarity: "epique",
+    effect: "Événement de tour proposant un choix risqué ou une offre de dette.",
+    tags: ["événement", "choix", "dette"],
+    synergies: ["Accepte l'offre seulement si ton revenu par tour peut l'absorber.", "Refuser peut être optimal en fin de scaling.", "Combiné aux intérêts, l'offre devient souvent rentable."]
+  },
+  {
+    id: "carte-holo", name: "Carte holographique", type: "charme", rarity: "legendaire",
+    effect: "Charme de collection à effet unique, très rare, souvent conditionnel.",
+    tags: ["collection", "rare", "conditionnel"],
+    synergies: ["Lis la condition avant de l'équiper : inactive, elle occupe un emplacement.", "Certaines cartes récompensent les runs longues plutôt que le burst.", "À farmer sur des runs déjà sécurisées."]
+  },
+  {
+    id: "multiplicateur-global", name: "Multiplicateur global", type: "modificateur", rarity: "legendaire",
+    effect: "Applique un facteur à l'ensemble des gains de la machine.",
+    tags: ["global", "multiplicateur", "fin-de-run"],
+    synergies: ["Le plus efficace après avoir monté les valeurs de base.", "Avant les valeurs de base, son rendement est médiocre.", "Combiné aux intérêts : la dette devient triviale."]
+  }
+];
+
+const COMBOS = [
+  { name: "Clover exponentiel", text: "Trèfle + Pattern Clover + Hamsa : chaque alignement augmente la valeur, chaque valeur augmente l'alignement suivant. Monte le pattern avant tout achat de valeur." },
+  { name: "Machine à intérêts", text: "Livret d'intérêts + Chat porte-bonheur : revenu passif garanti, puis intérêts composés sur le cash non dépensé. Ne dépense jamais ta réserve." },
+  { name: "Un pattern, trois paiements", text: "Diamant + Duplication + déclencheurs : un seul alignement scoré plusieurs fois. Plus stable qu'un build multi-lignes dispersé." },
+  { name: "Contrôle des rouleaux", text: "Fer à cheval ×2 + Jeton de reroll : apparition quasi systématique du symbole favori, reroll réservé aux deux derniers rouleaux." },
+  { name: "Sniper de deadline", text: "Ticket doré + Tiroir : sécurise la dette du palier suivant, puis convertis le surplus en multiplicateur permanent. Jamais de conversion sans couverture." }
+];
+
+const itemState = { type: "all", query: "" };
+
+function renderItems() {
+  const grid = $("#itemGrid");
+  if (!grid) return;
+  const query = itemState.query.toLowerCase();
+  const list = ITEMS.filter((item) => {
+    if (itemState.type !== "all" && item.type !== itemState.type) return false;
+    if (!query) return true;
+    const hay = (item.name + " " + item.effect + " " + item.tags.join(" ") + " " + item.synergies.join(" ")).toLowerCase();
+    return query.split(/\s+/).filter(Boolean).every((word) => hay.indexOf(word) >= 0);
+  });
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state"><span class="big">♣</span>Aucun objet trouvé.<br><span class="muted" style="font-size:.78rem;">Essaie un autre filtre ou un terme plus court.</span></div>';
+    return;
+  }
+
+  grid.innerHTML = list.map((item) => '' +
+    '<button class="item-card" type="button" data-item="' + escapeHtml(item.id) + '" style="--rar:' + (item.rarity === "legendaire" ? "#E6B34A" : item.rarity === "epique" ? "#B078FF" : item.rarity === "rare" ? "#5AA9FF" : "#4a4a57") + '">' +
+      '<div class="item-top">' +
+        '<span class="item-name">' + escapeHtml(item.name) + '</span>' +
+        '<span class="rar rar-' + item.rarity + '">' + escapeHtml(RARITY_LABEL[item.rarity] || item.rarity) + '</span>' +
+      '</div>' +
+      '<span class="item-type">' + escapeHtml(item.type) + '</span>' +
+      '<p class="item-desc">' + escapeHtml(item.effect) + '</p>' +
+      '<div class="item-tags">' + item.tags.map((tag) => '<span class="tag">' + escapeHtml(tag) + '</span>').join("") + '</div>' +
+    '</button>'
+  ).join("");
+}
+
+function openItem(id) {
+  const item = ITEMS.filter((entry) => entry.id === id)[0];
+  if (!item) return;
+  $("#itemModalTitle").textContent = item.name;
+  $("#itemModalBody").innerHTML = '' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+      '<span class="rar rar-' + item.rarity + '">' + escapeHtml(RARITY_LABEL[item.rarity] || item.rarity) + '</span>' +
+      '<span class="item-type">' + escapeHtml(item.type) + '</span>' +
+    '</div>' +
+    '<p style="font-size:.86rem;color:#c4c4d0;">' + escapeHtml(item.effect) + '</p>' +
+    '<div class="card-title" style="margin-top:16px;">Synergies</div>' +
+    '<div class="combo-list">' + item.synergies.map((line, index) =>
+      '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span>' + escapeHtml(line) + '</span></div>'
+    ).join("") + '</div>' +
+    '<div class="item-tags" style="margin-top:14px;">' + item.tags.map((tag) => '<span class="tag">' + escapeHtml(tag) + '</span>').join("") + '</div>' +
+    '<div class="notice neutral" style="margin-top:14px;">Base communautaire v1.0 — les valeurs chiffrées peuvent varier selon le patch de CloverPit.</div>';
+  openModal("itemModal");
+}
+
+function renderCombos() {
+  const host = $("#comboList");
+  if (!host) return;
+  host.innerHTML = COMBOS.map((combo, index) =>
+    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(combo.name) + '</strong> — ' + escapeHtml(combo.text) + '</span></div>'
+  ).join("");
+}
+
+/* ============================================================
+   5. INDEXEDDB (handles File System Access + override persistant)
+   ============================================================ */
+const IDB_NAME = "clovertool-db";
+const IDB_STORE = "kv";
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("IndexedDB indisponible")); return; }
+    let request;
+    try { request = indexedDB.open(IDB_NAME, 1); } catch (err) { reject(err); return; }
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("IndexedDB inaccessible"));
+  });
+}
+
+function idbSet(key, value) {
+  return idbOpen().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(value, key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error("Écriture IndexedDB refusée"));
+  }));
+}
+
+function idbGet(key) {
+  return idbOpen().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const req = tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("Lecture IndexedDB refusée"));
+  }));
+}
+
+function idbDelete(key) {
+  return idbOpen().then((db) => new Promise((resolve) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  })).catch(() => false);
+}
+
+/* ============================================================
+   6. CALCULATEUR DE PROBABILITÉS (analytique + Monte-Carlo)
+   ============================================================ */
+const calcMemory = { buckets: null, labels: null };
+
+function calcAlignProbability(reels, symbols, copies, paylines) {
+  const perReel = clamp(copies, 0, symbols) / symbols;
+  const singleLine = Math.pow(perReel, reels);
+  return clamp(singleLine * paylines, 0, 1);
+}
+
+function monteCarloRun(config) {
+  const runs = 6000;
+  const { pAlign, payout, cost, bankroll, debt, spins } = config;
+  let successes = 0;
+  let spinsTotal = 0;
+  const finals = [];
+
+  for (let run = 0; run < runs; run++) {
+    let cash = bankroll;
+    let used = 0;
+    let won = false;
+    while (used < spins) {
+      if (cash < cost) break;
+      cash -= cost;
+      used += 1;
+      if (Math.random() < pAlign) cash += payout;
+      if (cash >= debt) { won = true; break; }
+    }
+    if (won) successes += 1;
+    spinsTotal += used;
+    finals.push(cash);
+  }
+
+  const maxBucket = Math.max(debt * 1.6, 1);
+  const bucketCount = 10;
+  const buckets = new Array(bucketCount).fill(0);
+  finals.forEach((cash) => {
+    const ratio = clamp(cash / maxBucket, 0, 0.9999);
+    buckets[Math.floor(ratio * bucketCount)] += 1;
+  });
+  const labels = [];
+  for (let i = 0; i < bucketCount; i++) {
+    labels.push(fmtInt((maxBucket / bucketCount) * i));
+  }
+
+  return {
+    successRate: successes / runs,
+    avgSpins: spinsTotal / runs,
+    buckets: buckets,
+    labels: labels,
+    runs: runs
+  };
+}
+
+function runCalculator() {
+  const reels = toInt("calcReels", 3, 1, 6);
+  const paylines = toInt("calcPaylines", 3, 1, 20);
+  const symbols = toInt("calcSymbolsPerReel", 7, 2, 30);
+  const copies = clamp(toInt("calcTargetCopies", 1, 1, 20), 1, symbols);
+  const cost = Math.max(0.01, toNumber("calcSpinCost", 5));
+  const payout = Math.max(0, toNumber("calcPayout", 900));
+  const bankroll = Math.max(0, toNumber("calcBankroll", 50));
+  const debt = Math.max(1, toNumber("calcDebt", 150));
+  const spins = toInt("calcSpins", 30, 1, 500);
+
+  const pAlign = calcAlignProbability(reels, symbols, copies, paylines);
+  const pAtLeastOne = 1 - Math.pow(1 - pAlign, spins);
+  const ev = pAlign * payout - cost;
+  const rtp = cost > 0 ? (pAlign * payout) / cost : 0;
+
+  const sim = monteCarloRun({ pAlign, payout, cost, bankroll, debt, spins });
+
+  const stats = [
+    { k: "Alignement / spin", v: fmtPct(pAlign, 2) },
+    { k: "Au moins 1 sur " + spins, v: fmtPct(pAtLeastOne, 1) },
+    { k: "Espérance / spin", v: (ev >= 0 ? "+" : "") + fmtNum(ev) + " <small>u</small>" },
+    { k: "RTP modélisé", v: fmtPct(rtp, 1) },
+    { k: "Atteindre la dette", v: fmtPct(sim.successRate, 1) },
+    { k: "Spins moyens", v: fmtInt(sim.avgSpins) + " <small>/ " + spins + "</small>" }
+  ];
+  $("#calcStats").innerHTML = stats.map((stat) =>
+    '<div class="stat"><div class="k">' + escapeHtml(stat.k) + '</div><div class="v">' + stat.v + '</div></div>'
+  ).join("");
+
+  $("#calcSimNote").textContent = sim.runs.toLocaleString("fr-FR") + " runs simulées · Monte-Carlo seedé par Math.random()";
+
+  const advice = [];
+  if (pAlign <= 0) {
+    advice.push({ t: "Config invalide", d: "Aucune chance d'alignement : vérifie les occurrences du symbole et le nombre de rouleaux." });
+  } else if (sim.successRate >= 0.7) {
+    advice.push({ t: "Cotes favorables", d: "Plus de 70 % de runs atteignent la dette. Tu peux investir une partie du surplus dans du scaling à long terme." });
+  } else if (sim.successRate >= 0.4) {
+    advice.push({ t: "Zone de risque", d: "Entre 40 % et 70 % de réussite : garde des jetons de reroll pour les derniers spins, ou augmente la trésorerie avant la deadline." });
+  } else {
+    advice.push({ t: "Cotes défavorables", d: "Moins de 40 % de réussite : réduis la mise, augmente le gain par alignement (multiplicateur/pattern) ou change de symbole cible." });
+  }
+  if (ev < 0) {
+    advice.push({ t: "Espérance négative", d: "Chaque spin coûte en moyenne " + fmtNum(Math.abs(ev)) + " unités. La rentabilité doit venir d'un modificateur (pattern multi-scoré, valeur de symbole), pas du volume de spins." });
+  } else {
+    advice.push({ t: "Espérance positive", d: "Gain moyen de " + fmtNum(ev) + " unités par spin : le volume de spins travaille pour toi, à condition de pouvoir encaisser la variance." });
+  }
+  const minBankroll = Math.max(0, debt * 0.35);
+  advice.push({
+    t: "Trésorerie minimale",
+    d: "Pour lisser la variance sur " + spins + " spins, viser au moins " + fmtInt(minBankroll) + " unités de réserve (soit ~35 % de la dette)."
+  });
+
+  $("#calcAdvice").innerHTML = advice.map((item, index) =>
+    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(item.t) + '</strong> — ' + escapeHtml(item.d) + '</span></div>'
+  ).join("");
+
+  calcMemory.buckets = sim.buckets;
+  calcMemory.labels = sim.labels;
+  drawHistogram(sim.buckets, sim.labels);
+  return sim;
+}
+
+function drawHistogram(buckets, labels) {
+  const canvas = $("#calcHisto");
+  if (!canvas || !buckets) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = Math.max(260, canvas.clientWidth || 640);
+  const cssH = 180;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.height = cssH + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 6;
+  const padR = 6;
+  const padT = 10;
+  const padB = 22;
+  const plotW = cssW - padL - padR;
+  const plotH = cssH - padT - padB;
+  const max = Math.max.apply(null, buckets.concat([1]));
+  const slot = plotW / buckets.length;
+  const barW = Math.max(4, slot * 0.66);
+
+  ctx.strokeStyle = "#2E2E38";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + plotH + 0.5);
+  ctx.lineTo(padL + plotW, padT + plotH + 0.5);
+  ctx.stroke();
+
+  buckets.forEach((value, index) => {
+    const ratio = value / max;
+    const h = Math.max(2, ratio * plotH);
+    const x = padL + slot * index + (slot - barW) / 2;
+    const y = padT + plotH - h;
+    const grad = ctx.createLinearGradient(0, y, 0, padT + plotH);
+    grad.addColorStop(0, "#FF2A36");
+    grad.addColorStop(1, "#7A050B");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, barW, h);
+  });
+
+  ctx.fillStyle = "#6f6f7e";
+  ctx.font = "10px ui-monospace, Menlo, monospace";
+  ctx.textAlign = "center";
+  labels.forEach((label, index) => {
+    if (index % 2 !== 0 && labels.length > 6) return;
+    ctx.fillText(label, padL + slot * index + slot / 2, cssH - 6);
+  });
+}
+
+/* ============================================================
+   7. SIMULATEUR DE RUN / DETTE
+   ============================================================ */
+function runSimulator() {
+  const startDebt = Math.max(1, toNumber("simStartDebt", 100));
+  const growth = clamp(toNumber("simGrowth", 55), 0, 400) / 100;
+  const income = Math.max(0, toNumber("simIncome", 120));
+  const cashStart = Math.max(0, toNumber("simCash", 30));
+  const rounds = toInt("simRounds", 10, 3, 20);
+  const interest = clamp(toNumber("simInterest", 10), 0, 100) / 100;
+  const scale = clamp(toNumber("simScale", 40), 0, 200) / 100;
+
+  const rows = [];
+  let cash = cashStart;
+  let failedAt = null;
+  let totalDebt = 0;
+
+  for (let round = 1; round <= rounds; round++) {
+    const debt = startDebt * Math.pow(1 + growth, round - 1);
+    const roundIncome = income * Math.pow(1 + scale, round - 1);
+    const interestGain = cash * interest;
+    const available = cash + roundIncome + interestGain;
+    const coverage = debt > 0 ? available / debt : 0;
+    const survive = available >= debt;
+    totalDebt += debt;
+
+    if (!survive && failedAt === null) failedAt = round;
+
+    rows.push({
+      round: round,
+      debt: debt,
+      income: roundIncome,
+      available: available,
+      coverage: coverage,
+      survive: survive && failedAt === null
+    });
+
+    if (failedAt === null) {
+      cash = Math.max(0, available - debt);
+    } else {
+      cash = 0;
+    }
+  }
+
+  $("#simTableBody").innerHTML = rows.map((row) => {
+    const cls = row.survive ? "" : (row.round === failedAt ? "danger" : "warn");
+    return '<tr class="' + cls + '">' +
+      '<td class="mono">' + row.round + '</td>' +
+      '<td class="num">' + fmtInt(row.debt) + '</td>' +
+      '<td class="num">' + fmtInt(row.income) + '</td>' +
+      '<td class="num">' + fmtPct(clamp(row.coverage, 0, 9.99), 0) + '</td>' +
+      '<td>' + (row.survive ? 'OK' : (row.round === failedAt ? 'Échec' : 'Décrochage')) + '</td>' +
+    '</tr>';
+  }).join("");
+
+  const reached = failedAt === null ? rounds : failedAt - 1;
+  const verdict = [];
+  if (failedAt === null) {
+    verdict.push({ t: "Run soutenable", d: "Ton revenu couvre les " + rounds + " paliers simulés. Pousse le nombre de paliers pour trouver la limite réelle." });
+  } else {
+    const debtAtFail = startDebt * Math.pow(1 + growth, failedAt - 1);
+    const incomeAtFail = income * Math.pow(1 + scale, failedAt - 1);
+    const needed = debtAtFail / Math.max(1, incomeAtFail + cashStart * interest);
+    verdict.push({ t: "Décrochage au tour " + failedAt, d: "Dette de " + fmtInt(debtAtFail) + " face à " + fmtInt(incomeAtFail) + " de revenu : il manque un facteur ×" + fmtNum(needed) + " sur ton économie." });
+    verdict.push({ t: "Correctif", d: "Il faut soit un revenu de base ×" + fmtNum(debtAtFail / Math.max(1, income)) + " dès maintenant, soit un scaling par tour supérieur à " + fmtPct(growth, 0) + " (le revenu doit croître au moins aussi vite que la dette)." });
+  }
+  const ratio = (1 + scale) / (1 + growth);
+  verdict.push({
+    t: ratio >= 1 ? "Scaling suffisant" : "Scaling insuffisant",
+    d: "Ton revenu croît de " + fmtPct(scale, 0) + "/tour contre " + fmtPct(growth, 0) + " pour la dette (ratio " + fmtNum(ratio) + "). " +
+       (ratio >= 1 ? "La courbe est favorable : privilégie les multiplicateurs permanents." : "Le déficit se creuse mécaniquement : investis dans la valeur de symbole avant le tour " + Math.max(1, reached) + ".")
+  });
+  verdict.push({ t: "Dette cumulée", d: fmtInt(totalDebt) + " unités sur " + rounds + " paliers (" + fmtInt(rows[rows.length - 1].debt) + " au dernier palier)." });
+
+  $("#simVerdict").innerHTML = verdict.map((item, index) =>
+    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(item.t) + '</strong> — ' + escapeHtml(item.d) + '</span></div>'
+  ).join("");
+
+  $("#simBars").innerHTML = rows.map((row) => {
+    const pctWidth = clamp(row.coverage * 100, 0, 100);
+    return '<div class="bar-row">' +
+      '<span class="bar-label">Tour ' + row.round + '</span>' +
+      '<span class="bar-track"><span class="bar-fill' + (row.coverage >= 1 ? ' ok' : '') + '" style="width:' + pctWidth.toFixed(1) + '%"></span></span>' +
+      '<span class="bar-val">' + fmtPct(clamp(row.coverage, 0, 9.99), 0) + '</span>' +
+    '</div>';
+  }).join("");
+}
+
+/* ============================================================
+   8. MOTEUR D'AUTO-MISE À JOUR (GitHub)
+   ============================================================ */
+const updateState = {
+  pendingHtml: null,
+  remoteVersion: null,
+  remoteSha: null,
+  bannerHidden: false,
+  checking: false,
+  installing: false
+};
+
+function logUpdate(action, result) {
+  const log = Store.get(LS.UPDATE_LOG, []);
+  log.unshift({ at: new Date().toISOString(), action: action, result: result });
+  Store.set(LS.UPDATE_LOG, log.slice(0, 8));
+  renderUpdateLog();
+}
+
+function renderUpdateLog() {
+  const host = $("#updateLog");
+  if (!host) return;
+  const log = Store.get(LS.UPDATE_LOG, []);
+  if (!log.length) { host.textContent = "Aucune opération enregistrée."; return; }
+  host.innerHTML = log.map((entry) => {
+    const d = new Date(entry.at);
+    const time = d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return '<div>' + escapeHtml(time) + ' — ' + escapeHtml(entry.action) + ' : ' + escapeHtml(entry.result) + '</div>';
+  }).join("");
+}
+
+/* Configuration GitHub par défaut, surchargée par les champs de Paramètres.
+   Le dépôt est public : la lecture des fichiers ne nécessite aucun token.
+   Un token ne sert qu'à élever le quota (60 → 5000 req/h) ou si le dépôt
+   devient privé. */
+const DEFAULT_GH_CONFIG = { user: "RxZen-EXP", repo: "CloverTool", folder: "", branch: "main" };
+
+function getGhConfig() {
+  const stored = Store.get(LS.GH, {}) || {};
+  const hasFolder = stored.folder !== undefined && stored.folder !== null;
+  return {
+    user: String(stored.user || DEFAULT_GH_CONFIG.user).trim(),
+    repo: String(stored.repo || DEFAULT_GH_CONFIG.repo).trim(),
+    folder: String(hasFolder ? stored.folder : DEFAULT_GH_CONFIG.folder).trim(),
+    branch: String(stored.branch || DEFAULT_GH_CONFIG.branch).trim(),
+    token: String(stored.token || "").trim()
+  };
+}
+
+function isGhConfigured(cfg) {
+  const c = cfg || getGhConfig();
+  return Boolean(c.user && c.repo);
+}
+
+/** Le token est d'abord cherché dans la ressource privée GITHUB_TOKEN. */
+async function resolveGithubToken() {
+  if (typeof window.GITHUB_TOKEN === "string" && window.GITHUB_TOKEN.trim()) {
+    return { token: window.GITHUB_TOKEN.trim(), source: "variable GITHUB_TOKEN" };
+  }
+  const meta = document.querySelector('meta[name="github-token"]');
+  if (meta && meta.content && meta.content.trim()) {
+    return { token: meta.content.trim(), source: "balise meta" };
+  }
+  try {
+    if (window.Android && typeof window.Android.getGithubToken === "function") {
+      const injected = window.Android.getGithubToken();
+      if (injected && String(injected).trim()) return { token: String(injected).trim(), source: "bridge Android" };
+    }
+  } catch (err) { /* bridge absent */ }
+  try {
+    if (window.clovertoolNative && typeof window.clovertoolNative.getGithubToken === "function") {
+      const injectedNative = await window.clovertoolNative.getGithubToken();
+      if (injectedNative && String(injectedNative).trim()) return { token: String(injectedNative).trim(), source: "resource native" };
+    }
+  } catch (err) { /* bridge absent */ }
+  const cfg = getGhConfig();
+  if (cfg.token) return { token: cfg.token, source: "stockage local" };
+  return { token: "", source: "aucun token" };
+}
+
+function buildGhFileUrl(cfg) {
+  const folder = String(cfg.folder || "").replace(/^\/+|\/+$/g, "");
+  const path = folder ? folder.split("/").map(encodeURIComponent).join("/") + "/index.html" : "index.html";
+  const params = [];
+  if (cfg.branch) params.push("ref=" + encodeURIComponent(cfg.branch));
+  params.push("_=" + Date.now());
+  return "https://api.github.com/repos/" + encodeURIComponent(cfg.user) + "/" + encodeURIComponent(cfg.repo) +
+    "/contents/" + path + "?" + params.join("&");
+}
+
+async function fetchRemoteIndex(cfg) {
+  const resolved = await resolveGithubToken();
+  const headers = { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (resolved.token) headers["Authorization"] = "Bearer " + resolved.token;
+
+  let response;
+  try {
+    response = await fetch(buildGhFileUrl(cfg), { method: "GET", cache: "no-store", headers: headers });
+  } catch (err) {
+    const hint = location.protocol === "file:"
+      ? " — WebView Android : active « allowUniversalAccessFromFileURLs » ou charge l'app depuis https"
+      : "";
+    throw new Error("Réseau indisponible ou CORS bloqué (" + (err && err.message ? err.message : "?" ) + ")" + hint);
+  }
+
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const payload = await response.json();
+      if (payload && payload.message) detail = payload.message;
+    } catch (err) { /* corps non JSON */ }
+    const hints = {
+      401: "token invalide ou expiré",
+      403: "quota API atteint ou token sans droit",
+      404: "dépôt, dossier ou fichier introuvable"
+    };
+    throw new Error("HTTP " + response.status + (hints[response.status] ? " — " + hints[response.status] : "") + (detail ? " (" + detail + ")" : ""));
+  }
+
+  const data = await response.json();
+  let html = "";
+  if (data && data.encoding === "base64" && data.content) {
+    html = decodeBase64Utf8(data.content);
+  } else if (data && data.download_url) {
+    const raw = await fetch(data.download_url, { cache: "no-store" });
+    if (raw.ok) html = await raw.text();
+  }
+  if (!html) throw new Error("Contenu distant illisible (fichier vide ou > 1 Mo)");
+
+  return { html: html, sha: data && data.sha ? data.sha : null, tokenSource: resolved.source, hasToken: Boolean(resolved.token) };
+}
+
+function measureBanner() {
+  const banner = $("#updateBanner");
+  if (!banner) return;
+  const visible = banner.classList.contains("visible");
+  const height = visible ? banner.offsetHeight : 0;
+  document.documentElement.style.setProperty("--banner-h", height + "px");
+}
+
+function showUpdateBanner(version) {
+  const banner = $("#updateBanner");
+  const label = $("#updateBannerText");
+  if (!banner || !label) return;
+  label.textContent = "Nouvelle version : v" + version + " disponible";
+  banner.classList.add("visible");
+  banner.setAttribute("aria-hidden", "false");
+  updateState.bannerHidden = false;
+  // Laisser le navigateur calculer la hauteur réelle (bandeau multi-lignes sur mobile)
+  requestAnimationFrame(measureBanner);
+}
+
+function hideUpdateBanner() {
+  const banner = $("#updateBanner");
+  if (!banner) return;
+  banner.classList.remove("visible");
+  banner.setAttribute("aria-hidden", "true");
+  document.documentElement.style.setProperty("--banner-h", "0px");
+}
+
+async function checkForUpdates(options) {
+  const opts = options || {};
+  if (updateState.checking) return;
+  const cfg = getGhConfig();
+
+  if (!isGhConfigured(cfg)) {
+    if (opts.manual) toast("Configure d'abord le dépôt GitHub dans Paramètres.", "err");
+    updateEngineLabel("Dépôt GitHub non configuré.");
+    return;
+  }
+
+  updateState.checking = true;
+  updateEngineLabel("Vérification en cours…");
+  const checkBtn = $("#btnCheckUpdate");
+  if (checkBtn) { checkBtn.disabled = true; checkBtn.textContent = "Vérification…"; }
+
+  try {
+    const remote = await fetchRemoteIndex(cfg);
+    const remoteVersion = extractVersion(remote.html);
+
+    if (!remoteVersion) throw new Error("Version introuvable dans le index.html distant");
+
+    updateState.pendingHtml = remote.html;
+    updateState.remoteVersion = remoteVersion;
+    updateState.remoteSha = remote.sha;
+
+    const stamp = new Date().toISOString();
+    Store.set(LS.LAST_CHECK, stamp);
+    renderLastCheck();
+
+    if (cmpVersion(remoteVersion, APP_VERSION) > 0) {
+      showUpdateBanner(remoteVersion);
+      updateEngineLabel("Mise à jour disponible : v" + remoteVersion + " (locale v" + APP_VERSION + ")");
+      logUpdate("Vérification", "v" + remoteVersion + " disponible");
+      if (opts.manual) toast("Mise à jour v" + remoteVersion + " prête à installer.", "ok");
+    } else {
+      hideUpdateBanner();
+      updateEngineLabel("À jour — version distante v" + remoteVersion + (remote.hasToken ? " (token " + remote.tokenSource + ")" : " (sans token)"));
+      logUpdate("Vérification", "v" + remoteVersion + " — aucune mise à jour");
+      if (opts.manual) toast("Application déjà à jour (v" + APP_VERSION + ").", "ok");
+    }
+  } catch (err) {
+    updateEngineLabel("Échec de vérification : " + (err && err.message ? err.message : "erreur inconnue"));
+    logUpdate("Vérification", "échec : " + (err && err.message ? err.message : "?"));
+    if (opts.manual) toast("Vérification impossible : " + (err && err.message ? err.message : "erreur"), "err", 5200);
+  } finally {
+    updateState.checking = false;
+    if (checkBtn) { checkBtn.disabled = false; checkBtn.textContent = "Vérifier"; }
+  }
+}
+
+/* ---------- Capacités d'écriture disponibles sur l'hôte ---------- */
+function detectWriteTargets() {
+  const targets = [];
+  if (window.Android && typeof window.Android.saveIndexHtml === "function") targets.push("Bridge Android (window.Android.saveIndexHtml)");
+  if (window.clovertoolNative && typeof window.clovertoolNative.saveIndexHtml === "function") targets.push("Bridge natif (window.clovertoolNative)");
+  if (window.electronAPI && typeof window.electronAPI.saveIndexHtml === "function") targets.push("Electron IPC");
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) targets.push("Capacitor Filesystem");
+  if (window.cordova) targets.push("Cordova FileWriter");
+  if (typeof window.showDirectoryPicker === "function") targets.push("File System Access API");
+  if (window.localStorage || window.indexedDB) targets.push("Stockage applicatif (WebView)");
+  if ("caches" in window) targets.push("Cache Storage override");
+  return targets;
+}
+
+function updateEngineLabel(message) {
+  const el = $("#updateEngineState");
+  if (el) el.textContent = message;
+}
+
+function renderLastCheck() {
+  const stamp = Store.get(LS.LAST_CHECK, null);
+  const el = $("#lastCheckLabel");
+  if (!el) return;
+  if (!stamp) { el.textContent = "jamais"; return; }
+  const d = new Date(stamp);
+  el.textContent = isNaN(d.getTime()) ? "—" : d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function appRootUrl() {
+  return location.origin + location.pathname;
+}
+
+/* ---------- Écriture native : bridges ---------- */
+function writeViaAndroid(html) {
+  const bridge = window.Android;
+  if (!bridge || typeof bridge.saveIndexHtml !== "function") throw new Error("Bridge Android absent");
+  const result = bridge.saveIndexHtml(html);
+  if (result === false || result === "false" || result === 0) throw new Error("Le bridge Android a refusé l'écriture");
+  return { label: "Bridge Android", detail: "index.html écrit via window.Android.saveIndexHtml" };
+}
+
+function writeViaNativeBridge(html) {
+  const bridge = window.clovertoolNative;
+  if (!bridge || typeof bridge.saveIndexHtml !== "function") throw new Error("Bridge natif absent");
+  const result = bridge.saveIndexHtml(html);
+  if (result === false || result === "false") throw new Error("Le bridge natif a refusé l'écriture");
+  return { label: "Bridge natif", detail: "index.html écrit via le bridge natif" };
+}
+
+async function writeViaElectron(html) {
+  const api = window.electronAPI;
+  if (!api || typeof api.saveIndexHtml !== "function") throw new Error("API Electron absente");
+  const result = await api.saveIndexHtml(html);
+  if (result === false) throw new Error("Electron a refusé l'écriture");
+  return { label: "Electron", detail: "index.html écrit par le processus principal" };
+}
+
+async function writeViaCapacitor(html) {
+  const Filesystem = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.Filesystem : null;
+  if (!Filesystem) throw new Error("Plugin Capacitor Filesystem absent");
+  const base64 = btoa(unescape(encodeURIComponent(html)));
+  const written = [];
+  const targets = [
+    { path: "www/index.html", directory: "DATA" },
+    { path: "index.html", directory: "DOCUMENTS" }
+  ];
+  for (let i = 0; i < targets.length; i++) {
+    try {
+      await Filesystem.writeFile({ path: targets[i].path, data: base64, directory: targets[i].directory, recursive: true });
+      written.push(targets[i].directory + "/" + targets[i].path);
+    } catch (err) { /* cible suivante */ }
+  }
+  if (!written.length) throw new Error("Capacitor n'a pu écrire aucune cible");
+  return { label: "Capacitor", detail: "Écrit : " + written.join(", ") };
+}
+
+function writeViaCordova(html) {
+  return new Promise((resolve, reject) => {
+    if (!window.cordova || typeof window.resolveLocalFileSystemURL !== "function") {
+      reject(new Error("Cordova absent"));
+      return;
+    }
+    const target = (window.cordova.file && (window.cordova.file.applicationDirectory + "www/index.html")) || "index.html";
+    const base = target.substring(0, target.lastIndexOf("/"));
+    const name = "index.html";
+    window.resolveLocalFileSystemURL(base, (dirEntry) => {
+      dirEntry.getFile(name, { create: true }, (fileEntry) => {
+        fileEntry.createWriter((writer) => {
+          writer.onwriteend = () => resolve({ label: "Cordova", detail: "Écrit dans " + target });
+          writer.onerror = () => reject(new Error("Écriture Cordova refusée"));
+          writer.write(new Blob([html], { type: "text/html" }));
+        }, () => reject(new Error("FileWriter Cordova indisponible")));
+      }, () => reject(new Error("Fichier Cordova inaccessible")));
+    }, () => reject(new Error("Dossier applicatif Cordova inaccessible")));
+  });
+}
+
+/* ---------- File System Access API : remplacement physique ---------- */
+async function writeViaFileSystemAccess(html) {
+  if (typeof window.showDirectoryPicker !== "function") throw new Error("File System Access API indisponible");
+  let handle = null;
+  try { handle = await idbGet("fs_dir"); } catch (err) { handle = null; }
+
+  if (handle) {
+    try {
+      const opts = { mode: "readwrite" };
+      let permission = "prompt";
+      if (typeof handle.queryPermission === "function") permission = await handle.queryPermission(opts);
+      if (permission !== "granted" && typeof handle.requestPermission === "function") {
+        permission = await handle.requestPermission(opts);
+      }
+      if (permission !== "granted") handle = null;
+    } catch (err) { handle = null; }
+  }
+
+  if (!handle) {
+    handle = await window.showDirectoryPicker({ id: "clovertool", mode: "readwrite", startIn: "documents" });
+    try { await idbSet("fs_dir", handle); } catch (err) { /* handle non persistant */ }
+  }
+
+  const fileHandle = await handle.getFileHandle("index.html", { create: true });
+  const writable = await fileHandle.createWritable();
+  await writable.write(html);
+  await writable.close();
+
+  const check = await fileHandle.getFile();
+  const expected = new Blob([html]).size;
+  if (check.size !== expected) throw new Error("Écriture incomplète (" + check.size + " / " + expected + " octets)");
+
+  return { label: "File System Access", detail: "index.html remplacé dans le dossier « " + handle.name + " » (" + expected + " octets)" };
+}
+
+/* ---------- Cache Storage : override persistant de la racine ---------- */
+async function writeViaCacheOverride(html, version) {
+  if (!("caches" in window)) throw new Error("Cache Storage indisponible");
+  const cache = await caches.open(CACHE_NAME);
+  const response = new Response(html, {
+    headers: { "Content-Type": "text/html; charset=utf-8", "X-CloverTool-Version": String(version || ""), "X-CloverTool-Saved": new Date().toISOString() }
+  });
+  await cache.put(appRootUrl(), response);
+  await cache.put(CACHE_KEY_META, new Response(JSON.stringify({ version: version, savedAt: new Date().toISOString() }), {
+    headers: { "Content-Type": "application/json" }
+  }));
+  try { await idbSet("override_version", version); } catch (err) { /* best effort */ }
+  return { label: "Cache Storage override", detail: "Nouveau document stocké ; il remplacera la racine au prochain démarrage" };
+}
+
+/* ---------- Stockage applicatif : override sans bridge natif ----------
+   Indispensable pour un APK WebView (fichier embarqué dans assets/, non
+   modifiable). Le nouveau code est conservé dans IndexedDB puis localStorage,
+   et remplace le document au démarrage suivant. */
+const SELF_IDB_KEY = "self_source";
+const SELF_LS_KEY = LS_PREFIX + "self_source";
+
+function lsWriteSelf(html, version) {
+  try {
+    localStorage.setItem(SELF_LS_KEY, JSON.stringify({ version: version, savedAt: new Date().toISOString(), html: html }));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function lsReadSelf() {
+  try {
+    const raw = localStorage.getItem(SELF_LS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.html ? parsed : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function idbWriteSelf(html, version) {
+  try {
+    await idbSet(SELF_IDB_KEY, { version: version, savedAt: new Date().toISOString(), html: html });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+async function idbReadSelf() {
+  try {
+    const stored = await idbGet(SELF_IDB_KEY);
+    return stored && stored.html ? stored : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function writeViaSelfStorage(html, version) {
+  const stored = [];
+  if (await idbWriteSelf(html, version)) stored.push("IndexedDB");
+  if (String(html).length < 3500000 && lsWriteSelf(html, version)) stored.push("localStorage");
+  if (!stored.length) throw new Error("Quota applicatif insuffisant pour stocker le nouveau code");
+  return {
+    label: "Stockage applicatif (" + stored.join(" + ") + ")",
+    detail: "Nouveau code conservé dans l'app — il remplacera le document servi au prochain démarrage"
+  };
+}
+
+/** Meilleur candidat d'override parmi Cache Storage, IndexedDB et localStorage. */
+async function readSelfOverride() {
+  const candidates = [];
+
+  if ("caches" in window) {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const response = await cache.match(appRootUrl());
+      if (response) {
+        const html = await response.text();
+        const version = extractVersion(html);
+        if (version) candidates.push({ version: version, html: html, source: "Cache Storage" });
+      }
+    } catch (err) { /* cache inaccessible */ }
+  }
+
+  const fromIdb = await idbReadSelf();
+  if (fromIdb) {
+    const version = extractVersion(fromIdb.html) || fromIdb.version;
+    if (version) candidates.push({ version: version, html: fromIdb.html, source: "IndexedDB" });
+  }
+
+  const fromLs = lsReadSelf();
+  if (fromLs) {
+    const version = extractVersion(fromLs.html) || fromLs.version;
+    if (version) candidates.push({ version: version, html: fromLs.html, source: "localStorage" });
+  }
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => cmpVersion(b.version, a.version));
+  return candidates[0];
+}
+
+/** Au démarrage : applique un override plus récent que le fichier servi. */
+async function applySelfOverride() {
+  try {
+    const candidate = await readSelfOverride();
+    if (!candidate) return false;
+    if (cmpVersion(candidate.version, APP_VERSION) <= 0) return false;
+
+    const marker = candidate.version + "@" + candidate.source;
+    let alreadyBooted = null;
+    try { alreadyBooted = sessionStorage.getItem("clovertool.bootedOverride"); } catch (err) { alreadyBooted = null; }
+    if (alreadyBooted === marker) return false;
+    try { sessionStorage.setItem("clovertool.bootedOverride", marker); } catch (err) { /* ignore */ }
+
+    logUpdate("Override", "bascule vers v" + candidate.version + " (" + candidate.source + ")");
+    document.open("text/html", "replace");
+    document.write(candidate.html);
+    document.close();
+    return true;
+  } catch (err) {
+    console.warn("[CloverTool] override ignoré :", err);
+    return false;
+  }
+}
+
+/* ---------- Redémarrage complet ---------- */
+function restartApplication() {
+  try {
+    if (window.Android && typeof window.Android.reload === "function") { window.Android.reload(); return; }
+  } catch (err) { /* continue */ }
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      const App = window.Capacitor.Plugins.App;
+      if (typeof App.exitApp === "function") { App.exitApp(); return; }
+    }
+  } catch (err) { /* continue */ }
+  try {
+    location.reload(true);
+  } catch (err) {
+    location.href = appRootUrl() + "?v=" + Date.now();
+  }
+}
+
+function downloadUpdateFile(html) {
+  try {
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "index.html";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 4000);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/** Remplacement réel du fichier selon l'hôte (natif → FSA → cache → téléchargement). */
+async function performUpdate() {
+  if (updateState.installing) return;
+
+  if (!updateState.pendingHtml) {
+    await checkForUpdates({ manual: true });
+    if (!updateState.pendingHtml) {
+      toast("Aucune mise à jour téléchargée.", "err");
+      return;
+    }
+  }
+
+  const html = updateState.pendingHtml;
+  const version = updateState.remoteVersion || extractVersion(html) || "?";
+  const installBtn = $("#btnInstallUpdate");
+  const laterBtn = $("#btnLaterUpdate");
+  updateState.installing = true;
+  if (installBtn) { installBtn.disabled = true; installBtn.textContent = "Installation…"; }
+  if (laterBtn) laterBtn.disabled = true;
+
+  const attempts = [
+    { name: "Bridge Android", run: () => writeViaAndroid(html) },
+    { name: "Bridge natif", run: () => writeViaNativeBridge(html) },
+    { name: "Electron", run: () => writeViaElectron(html) },
+    { name: "Capacitor", run: () => writeViaCapacitor(html) },
+    { name: "Cordova", run: () => writeViaCordova(html) },
+    { name: "File System Access", run: () => writeViaFileSystemAccess(html) },
+    { name: "Stockage applicatif", run: () => writeViaSelfStorage(html, version) },
+    { name: "Cache Storage", run: () => writeViaCacheOverride(html, version) }
+  ];
+
+  const failures = [];
+  let success = null;
+
+  for (let i = 0; i < attempts.length; i++) {
+    const attempt = attempts[i];
+    try {
+      const result = await attempt.run();
+      success = result;
+      break;
+    } catch (err) {
+      failures.push(attempt.name + " : " + (err && err.message ? err.message : "échec"));
+    }
+  }
+
+  if (success) {
+    logUpdate("Installation v" + version, success.label + " — " + success.detail);
+    toast("v" + version + " installée via " + success.label + ". Redémarrage…", "ok", 2600);
+    updateEngineLabel("v" + version + " installée — " + success.label);
+    setTimeout(restartApplication, 900);
+    return;
+  }
+
+  // Dernier recours : téléchargement du fichier à remplacer manuellement
+  const downloaded = downloadUpdateFile(html);
+  updateState.installing = false;
+  if (installBtn) { installBtn.disabled = false; installBtn.textContent = "Installer"; }
+  if (laterBtn) laterBtn.disabled = false;
+  logUpdate("Installation v" + version, downloaded ? "échec des écritures — fichier téléchargé" : "échec total");
+  updateEngineLabel("Écriture impossible sur cet hôte.");
+  toast(downloaded
+    ? "Écriture impossible ici : index.html téléchargé, remplace-le manuellement."
+    : "Écriture impossible : aucun mécanisme disponible sur cet hôte.", "err", 6500);
+  console.warn("[CloverTool] Écritures échouées :", failures);
+}
+
+/* ============================================================
+   9. GESTIONNAIRE DE CLÉS API IA
+   ============================================================ */
+const AI_MAX_MODELS = 40;
+const AI_CONCURRENCY = 4;
+const aiState = { validModels: [], tested: 0, total: 0, running: false, lastAnalyzedAt: null };
+
+function apiErrorMessage(data, text) {
+  if (data) {
+    if (data.error && typeof data.error === "string") return data.error;
+    if (data.error && data.error.message) return data.error.message;
+    if (data.message) return data.message;
+    if (Array.isArray(data) && data[0] && data[0].error && data[0].error.message) return data[0].error.message;
+  }
+  const raw = String(text || "").replace(/\s+/g, " ").trim();
+  return raw ? raw.slice(0, 140) : "réponse vide";
+}
+
+async function httpRequest(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || 15000);
+  try {
+    const response = await fetch(url, Object.assign({}, options, { signal: controller.signal, cache: "no-store" }));
+    let text = "";
+    try { text = await response.text(); } catch (err) { text = ""; }
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+    return {
+      ok: response.ok,
+      status: response.status,
+      data: data,
+      text: text,
+      message: response.ok ? "" : apiErrorMessage(data, text),
+      headers: response.headers
+    };
+  } catch (err) {
+    const aborted = err && err.name === "AbortError";
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      text: "",
+      message: aborted ? "Délai dépassé" : ((err && err.message) || "Erreur réseau / CORS")
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function filterChatModels(ids) {
+  return ids.filter((id) => {
+    const value = String(id).toLowerCase();
+    if (!value) return false;
+    if (/(embedding|embeddings|whisper|tts|dall-e|moderation|transcribe|audio|image|sora|realtime|rerank|scoring|davinci|babbage|search-preview|computer-use)/.test(value)) return false;
+    return /^(gpt|chatgpt|o[1-9]|codex|ft:|text-)/.test(value);
+  });
+}
+
+function filterGroqModels(ids) {
+  return ids.filter((id) => !/(whisper|tts|guard|playai|distil-whisper)/i.test(String(id)));
+}
+
+function filterMistralModels(ids) {
+  return ids.filter((id) => {
+    const value = String(id).toLowerCase();
+    if (/(embed|moderation|ocr)/.test(value)) return false;
+    return /^(mistral|open-|ministral|codestral|pixtral|magistral|devstral|voxtral|ministral)/.test(value);
+  });
+}
+
+/** Fournisseurs compatibles OpenAI (chat/completions + models). */
+function makeOpenAiCompatible(config) {
+  return {
+    label: config.label,
+    keyUrl: config.keyUrl,
+    list: async function list(key) {
+      const headers = Object.assign({ "Authorization": "Bearer " + key }, config.extraHeaders || {});
+      const response = await httpRequest(config.base + "/models", { method: "GET", headers: headers });
+      if (!response.ok) throw new Error("HTTP " + response.status + (response.message ? " — " + response.message : ""));
+      const payload = response.data || {};
+      const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload.models) ? payload.models : []);
+      const ids = arr.map((entry) => (typeof entry === "string" ? entry : (entry.id || entry.name))).filter(Boolean);
+      return ids;
+    },
+    ping: async function ping(key, model) {
+      const headers = Object.assign({
+        "Authorization": "Bearer " + key,
+        "Content-Type": "application/json"
+      }, config.extraHeaders || {});
+
+      const send = async (body) => httpRequest(config.base + "/chat/completions", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(body)
+      }, 15000);
+
+      let response = await send({ model: model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false });
+      if (!response.ok && response.status === 400 && /max_tokens|max_completion_tokens|unsupported parameter/i.test(response.message + response.text)) {
+        response = await send({ model: model, messages: [{ role: "user", content: "ping" }], max_completion_tokens: 1, stream: false });
+      }
+      if (response.status === 429) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        response = await send({ model: model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false });
+      }
+      return { ok: response.ok, status: response.status, message: response.message };
+    }
+  };
+}
+
+const AI_PROVIDERS = {
+  google: {
+    label: "Google AI (Gemini)",
+    keyUrl: "https://aistudio.google.com/app/apikey",
+    list: async function list(key) {
+      const response = await httpRequest("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+        method: "GET",
+        headers: { "x-goog-api-key": key }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status + (response.message ? " — " + response.message : ""));
+      const models = (response.data && response.data.models) || [];
+      return models
+        .filter((model) => Array.isArray(model.supportedGenerationMethods) && model.supportedGenerationMethods.indexOf("generateContent") >= 0)
+        .map((model) => String(model.name || "").replace(/^models\//, ""))
+        .filter(Boolean);
+    },
+    ping: async function ping(key, model) {
+      const response = await httpRequest(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 1, temperature: 0 } })
+        },
+        15000
+      );
+      return { ok: response.ok, status: response.status, message: response.message };
+    }
+  },
+
+  openai: Object.assign(makeOpenAiCompatible({
+    label: "OpenAI",
+    keyUrl: "https://platform.openai.com/api-keys",
+    base: "https://api.openai.com/v1"
+  }), { filter: filterChatModels }),
+
+  anthropic: {
+    label: "Anthropic (Claude)",
+    keyUrl: "https://console.anthropic.com/settings/keys",
+    list: async function list(key) {
+      const response = await httpRequest("https://api.anthropic.com/v1/models?limit=100", {
+        method: "GET",
+        headers: {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status + (response.message ? " — " + response.message : ""));
+      const rows = (response.data && response.data.data) || [];
+      return rows.map((row) => row.id).filter(Boolean);
+    },
+    ping: async function ping(key, model) {
+      const response = await httpRequest("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ model: model, max_tokens: 1, messages: [{ role: "user", content: "ping" }] })
+      }, 15000);
+      return { ok: response.ok, status: response.status, message: response.message };
+    }
+  },
+
+  groq: Object.assign(makeOpenAiCompatible({
+    label: "Groq",
+    keyUrl: "https://console.groq.com/keys",
+    base: "https://api.groq.com/openai/v1"
+  }), { filter: filterGroqModels }),
+
+  openrouter: Object.assign(makeOpenAiCompatible({
+    label: "OpenRouter",
+    keyUrl: "https://openrouter.ai/keys",
+    base: "https://openrouter.ai/api/v1",
+    extraHeaders: { "HTTP-Referer": location.origin, "X-Title": "CloverTool" }
+  }), {
+    list: async function list(key) {
+      const headers = { "Authorization": "Bearer " + key, "HTTP-Referer": location.origin, "X-Title": "CloverTool" };
+      const response = await httpRequest("https://openrouter.ai/api/v1/models", { method: "GET", headers: headers });
+      if (!response.ok) throw new Error("HTTP " + response.status + (response.message ? " — " + response.message : ""));
+      const rows = (response.data && response.data.data) || [];
+      return rows
+        .filter((row) => {
+          const modalities = row.architecture && row.architecture.output_modalities;
+          return !Array.isArray(modalities) || modalities.indexOf("text") >= 0;
+        })
+        .map((row) => row.id)
+        .filter(Boolean);
+    }
+  }),
+
+  mistral: Object.assign(makeOpenAiCompatible({
+    label: "Mistral AI",
+    keyUrl: "https://console.mistral.ai/api-keys",
+    base: "https://api.mistral.ai/v1"
+  }), { filter: filterMistralModels }),
+
+  xai: Object.assign(makeOpenAiCompatible({
+    label: "xAI (Grok)",
+    keyUrl: "https://console.x.ai",
+    base: "https://api.x.ai/v1"
+  }), {
+    filter: function filter(ids) { return ids.filter((id) => /^grok/i.test(String(id))); }
+  })
+};
+
+async function runPool(items, worker, concurrency, onProgress) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  let done = 0;
+  const size = Math.max(1, Math.min(concurrency, items.length));
+  const runners = new Array(size).fill(0).map(async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await worker(items[index], index);
+      done += 1;
+      if (typeof onProgress === "function") onProgress(done, items.length, items[index]);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
+function setLed(id, kind) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = "led" + (kind ? " " + kind : "");
+}
+
+function setStepEnabled(stepId, enabled) {
+  const el = document.getElementById(stepId);
+  if (!el) return;
+  el.classList.toggle("dead", !enabled);
+}
+
+function renderValidModels(models, activeId) {
+  const select = $("#aiModel");
+  const list = $("#aiModelList");
+  if (!select || !list) return;
+  if (!models.length) {
+    select.innerHTML = '<option value="">— Aucun modèle validé —</option>';
+    select.disabled = true;
+    list.innerHTML = "";
+    list.hidden = true;
+    return;
+  }
+  select.innerHTML = models.map((id) =>
+    '<option value="' + escapeHtml(id) + '"' + (id === activeId ? " selected" : "") + ">" + escapeHtml(id) + "</option>"
+  ).join("");
+  select.disabled = false;
+  list.hidden = false;
+  list.innerHTML = models.map((id) =>
+    '<div class="model-row"><span>' + escapeHtml(id) + '</span><span class="tick">✓ 200</span></div>'
+  ).join("");
+}
+
+function resetAnalysisUi() {
+  aiState.validModels = [];
+  aiState.tested = 0;
+  aiState.total = 0;
+  if ($("#aiProgressWrap")) $("#aiProgressWrap").hidden = true;
+  if ($("#aiProgressBar")) $("#aiProgressBar").style.width = "0%";
+  renderValidModels([], null);
+  setStepEnabled("stepModel", false);
+  setLed("analyzeLed", "");
+  setLed("saveLed", "");
+  if ($("#analyzeStatus")) $("#analyzeStatus").textContent = "En attente d'une clé.";
+  if ($("#saveStatus")) $("#saveStatus").textContent = "Aucun modèle sélectionné.";
+  if ($("#btnSaveAi")) $("#btnSaveAi").disabled = true;
+}
+
+async function analyzeAiKey() {
+  if (aiState.running) return;
+  const providerKey = $("#aiProvider").value;
+  const provider = AI_PROVIDERS[providerKey];
+  const key = String($("#aiKey").value || "").trim();
+
+  if (!provider) { toast("Choisis d'abord un fournisseur.", "err"); return; }
+  if (!key) { toast("Colle une clé API avant l'analyse.", "err"); return; }
+
+  aiState.running = true;
+  const button = $("#btnAnalyze");
+  if (button) button.disabled = true;
+  setStepEnabled("stepModel", false);
+  setLed("saveLed", "");
+  if ($("#saveStatus")) $("#saveStatus").textContent = "Analyse en cours…";
+  setLed("analyzeLed", "wait");
+  if ($("#analyzeStatus")) $("#analyzeStatus").textContent = "Récupération de la liste des modèles…";
+  if ($("#aiProgressWrap")) $("#aiProgressWrap").hidden = false;
+  if ($("#aiProgressBar")) $("#aiProgressBar").style.width = "8%";
+
+  let ids = [];
+  try {
+    ids = await provider.list(key);
+  } catch (err) {
+    aiState.running = false;
+    if (button) button.disabled = false;
+    if ($("#aiProgressWrap")) $("#aiProgressWrap").hidden = true;
+    const message = err && err.message ? err.message : "erreur inconnue";
+    setLed("analyzeLed", "err");
+    if ($("#analyzeStatus")) $("#analyzeStatus").textContent = "Liste refusée : " + message;
+    toast("Analyse impossible : " + message, "err", 5200);
+    return;
+  }
+
+  if (typeof provider.filter === "function") ids = provider.filter(ids);
+  ids = Array.from(new Set(ids.map((id) => String(id).trim()).filter(Boolean)));
+  const totalAvailable = ids.length;
+  ids = ids.slice(0, AI_MAX_MODELS);
+
+  if (!ids.length) {
+    aiState.running = false;
+    if (button) button.disabled = false;
+    setLed("analyzeLed", "err");
+    if ($("#analyzeStatus")) $("#analyzeStatus").textContent = "Aucun modèle exploitable renvoyé par le fournisseur.";
+    toast("Aucun modèle exploitable pour ce fournisseur.", "err");
+    return;
+  }
+
+  aiState.total = ids.length;
+  if ($("#analyzeStatus")) {
+    $("#analyzeStatus").textContent = "Test de " + ids.length + " modèles" + (totalAvailable > ids.length ? " (sur " + totalAvailable + " listés)" : "") + "…";
+  }
+
+  const results = await runPool(ids, async (model) => {
+    try {
+      const verdict = await provider.ping(key, model);
+      return { model: model, ok: Boolean(verdict.ok), status: verdict.status, message: verdict.message };
+    } catch (err) {
+      return { model: model, ok: false, status: 0, message: err && err.message ? err.message : "erreur" };
+    }
+  }, AI_CONCURRENCY, (done, total, model) => {
+    if ($("#aiProgressBar")) $("#aiProgressBar").style.width = Math.round((done / total) * 100) + "%";
+    if ($("#analyzeStatus")) $("#analyzeStatus").textContent = "Test " + done + "/" + total + " — " + model;
+  });
+
+  const valid = results.filter((entry) => entry.ok).map((entry) => entry.model);
+  aiState.validModels = valid;
+  aiState.lastAnalyzedAt = new Date().toISOString();
+  aiState.running = false;
+  if (button) button.disabled = false;
+  if ($("#aiProgressBar")) $("#aiProgressBar").style.width = "100%";
+
+  if (valid.length) {
+    setLed("analyzeLed", "ok");
+    if ($("#analyzeStatus")) $("#analyzeStatus").textContent = valid.length + " modèle(s) validé(s) sur " + ids.length + " testés.";
+    setStepEnabled("stepModel", true);
+    renderValidModels(valid, valid[0]);
+    setLed("saveLed", "wait");
+    if ($("#saveStatus")) $("#saveStatus").textContent = "Choisis un modèle puis enregistre.";
+    if ($("#btnSaveAi")) $("#btnSaveAi").disabled = false;
+    toast(valid.length + " modèle(s) validé(s).", "ok");
+    return;
+  }
+
+  setLed("analyzeLed", "err");
+  const unauthorized = results.filter((entry) => entry.status === 401 || entry.status === 403).length;
+  const networkErrors = results.filter((entry) => entry.status === 0).length;
+  let reason = "Aucun modèle n'a répondu en 200.";
+  if (unauthorized === results.length) reason = "Clé refusée par le fournisseur (401/403).";
+  else if (networkErrors === results.length) reason = "Toutes les requêtes ont échoué (réseau ou CORS bloqué).";
+  else if (unauthorized > 0) reason = unauthorized + " modèle(s) refusé(s) pour cette clé, aucun accès actif.";
+  if ($("#analyzeStatus")) $("#analyzeStatus").textContent = reason;
+  renderValidModels([], null);
+  toast(reason, "err", 5200);
+}
+
+function saveAiConfig() {
+  const providerKey = $("#aiProvider").value;
+  const provider = AI_PROVIDERS[providerKey];
+  const key = String($("#aiKey").value || "").trim();
+  const model = $("#aiModel").value;
+
+  if (!provider) { toast("Aucun fournisseur sélectionné.", "err"); return; }
+  if (!key) { toast("Clé API manquante.", "err"); return; }
+  if (!model) { toast("Sélectionne un modèle validé.", "err"); return; }
+
+  const payload = {
+    provider: providerKey,
+    providerLabel: provider.label,
+    key: key,
+    models: aiState.validModels.slice(),
+    activeModel: model,
+    savedAt: new Date().toISOString()
+  };
+
+  const saved = Store.set(LS.AI, payload);
+  if (!saved) { toast("Stockage local indisponible : configuration non sauvegardée.", "err", 5000); return; }
+
+  setLed("saveLed", "ok");
+  toast("Configuration IA enregistrée.", "ok");
+  renderAiSaved(payload);
+  updateApiDot();
+  updateSettingsAiState(payload);
+}
+
+function renderAiSaved(config) {
+  const notice = $("#aiSavedNotice");
+  const detail = $("#aiSavedDetail");
+  if (!notice || !detail) return;
+  notice.hidden = false;
+  const when = config.savedAt ? new Date(config.savedAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+  detail.textContent = (config.providerLabel || config.provider) + " · " + config.activeModel + " · " + config.models.length + " modèle(s) validé(s) · enregistré le " + when;
+  if ($("#saveStatus")) $("#saveStatus").textContent = "Actif : " + config.activeModel;
+}
+
+function updateApiDot() {
+  const config = Store.get(LS.AI, null);
+  const dot = $("#apiKeyDot");
+  if (!dot) return;
+  const configured = Boolean(config && config.provider && config.key && config.activeModel);
+  dot.classList.toggle("hidden", configured);
+}
+
+function updateSettingsAiState(config) {
+  const host = $("#aiStorageState");
+  if (!host) return;
+  const cfg = config !== undefined ? config : Store.get(LS.AI, null);
+  if (!cfg || !cfg.provider) { host.textContent = "Aucun fournisseur configuré."; return; }
+  host.textContent = (cfg.providerLabel || cfg.provider) + " · " + cfg.activeModel + " · " + (cfg.models ? cfg.models.length : 0) + " modèle(s) validé(s).";
+}
+
+function restoreAiConfig() {
+  const config = Store.get(LS.AI, null);
+  resetAnalysisUi();
+  if (!config || !config.provider || !AI_PROVIDERS[config.provider]) {
+    updateApiDot();
+    updateSettingsAiState();
+    return;
+  }
+
+  $("#aiProvider").value = config.provider;
+  $("#aiKey").value = config.key || "";
+  setStepEnabled("stepKey", true);
+  setStepEnabled("stepAnalyze", true);
+  setLed("providerLed", "ok");
+  $("#providerHint").textContent = AI_PROVIDERS[config.provider].label + " sélectionné.";
+
+  aiState.validModels = Array.isArray(config.models) ? config.models.slice() : [];
+  aiState.lastAnalyzedAt = config.savedAt || null;
+
+  if (aiState.validModels.length) {
+    setStepEnabled("stepModel", true);
+    renderValidModels(aiState.validModels, config.activeModel);
+    $("#btnSaveAi").disabled = false;
+    setLed("saveLed", "ok");
+    $("#analyzeStatus").textContent = aiState.validModels.length + " modèle(s) mémorisé(s) — relance l'analyse pour rafraîchir.";
+    setLed("analyzeLed", "ok");
+    renderAiSaved(config);
+  }
+
+  updateApiDot();
+  updateSettingsAiState(config);
+}
+
+function onAiProviderChange() {
+  const providerKey = $("#aiProvider").value;
+  const provider = AI_PROVIDERS[providerKey];
+  resetAnalysisUi();
+
+  if (!provider) {
+    setStepEnabled("stepKey", false);
+    setStepEnabled("stepAnalyze", false);
+    setStepEnabled("stepModel", false);
+    setLed("providerLed", "");
+    $("#providerHint").textContent = "Aucun fournisseur sélectionné.";
+    $("#aiKey").value = "";
+    $("#aiKeyHint").textContent = "La clé reste sur cet appareil.";
+    return;
+  }
+
+  setStepEnabled("stepKey", true);
+  setStepEnabled("stepAnalyze", false);
+  setStepEnabled("stepModel", false);
+  $("#aiKey").value = "";
+  setLed("providerLed", "ok");
+  $("#providerHint").textContent = provider.label + " sélectionné — colle ta clé API.";
+  $("#aiKeyHint").innerHTML = 'Clé ' + escapeHtml(provider.label) + ' · <a href="' + escapeHtml(provider.keyUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#FF2A36;text-decoration:underline;">obtenir une clé</a>';
+  setTimeout(() => { $("#aiKey").focus({ preventScroll: true }); }, 120);
+}
+
+/* ============================================================
+   10. PARAMÈTRES / STOCKAGE
+   ============================================================ */
+function fillGhFields() {
+  const cfg = getGhConfig();
+  $("#ghUser").value = cfg.user;
+  $("#ghRepo").value = cfg.repo;
+  $("#ghFolder").value = cfg.folder;
+  $("#ghBranch").value = cfg.branch || "main";
+  $("#ghToken").value = cfg.token;
+}
+
+function saveGhFields(silent) {
+  const cfg = {
+    user: String($("#ghUser").value || "").trim(),
+    repo: String($("#ghRepo").value || "").trim(),
+    folder: String($("#ghFolder").value || "").trim(),
+    branch: String($("#ghBranch").value || "main").trim(),
+    token: String($("#ghToken").value || "").trim()
+  };
+  if (!cfg.user || !cfg.repo) {
+    toast("Pseudo GitHub et dépôt sont obligatoires.", "err");
+    return false;
+  }
+  Store.set(LS.GH, cfg);
+  if (!silent) toast("Dépôt GitHub enregistré.", "ok");
+  updateEngineState();
+  return true;
+}
+
+function updateEngineState() {
+  const cfg = getGhConfig();
+  if (!isGhConfigured(cfg)) {
+    updateEngineLabel("Dépôt GitHub non configuré — moteur en veille.");
+    return;
+  }
+  const targets = detectWriteTargets();
+  updateEngineLabel("Source : " + cfg.user + "/" + cfg.repo + (cfg.folder ? "/" + cfg.folder : "") + " · cibles d'écriture : " + (targets.length ? targets.join(", ") : "aucune détectée"));
+}
+
+async function testGithubConnection() {
+  if (!saveGhFields(true)) return;
+  const btn = $("#btnTestGh");
+  if (btn) { btn.disabled = true; btn.textContent = "Test…"; }
+  try {
+    const remote = await fetchRemoteIndex(getGhConfig());
+    const version = extractVersion(remote.html);
+    toast("Connexion OK — version distante v" + (version || "?") + (remote.hasToken ? " (token " + remote.tokenSource + ")" : " (sans token)"), "ok", 4800);
+    logUpdate("Test connexion", "OK v" + (version || "?"));
+  } catch (err) {
+    toast("Échec : " + (err && err.message ? err.message : "erreur"), "err", 6000);
+    logUpdate("Test connexion", "échec : " + (err && err.message ? err.message : "?"));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Tester la connexion"; }
+    updateEngineState();
+  }
+}
+
+async function resetStoredData() {
+  const confirmed = window.confirm("Effacer toutes les données locales de CloverTool (configuration GitHub, réglages IA, cache et override de mise à jour) ?");
+  if (!confirmed) return;
+
+  Store.clearAll();
+  try { sessionStorage.removeItem("clovertool.bootedOverride"); } catch (err) { /* ignore */ }
+  try { await idbDelete("fs_dir"); } catch (err) { /* ignore */ }
+  try { await idbDelete("override_version"); } catch (err) { /* ignore */ }
+  try { await idbDelete("self_source"); } catch (err) { /* ignore */ }
+  try {
+    if ("caches" in window) {
+      const names = await caches.keys();
+      await Promise.all(names.filter((name) => name.indexOf("clovertool") === 0).map((name) => caches.delete(name)));
+    }
+  } catch (err) { /* ignore */ }
+
+  fillGhFields();
+  resetAnalysisUi();
+  $("#aiProvider").value = "none";
+  $("#aiKey").value = "";
+  $("#aiSavedNotice").hidden = true;
+  updateApiDot();
+  updateSettingsAiState(null);
+  renderUpdateLog();
+  renderLastCheck();
+  updateEngineState();
+  toast("Stockage local réinitialisé.", "ok");
+}
+
+function clearAiConfig() {
+  Store.remove(LS.AI);
+  $("#aiProvider").value = "none";
+  $("#aiKey").value = "";
+  $("#aiSavedNotice").hidden = true;
+  resetAnalysisUi();
+  setStepEnabled("stepKey", false);
+  setStepEnabled("stepAnalyze", false);
+  setLed("providerLed", "");
+  $("#providerHint").textContent = "Aucun fournisseur sélectionné.";
+  updateApiDot();
+  updateSettingsAiState(null);
+  toast("Réglages IA effacés.", "ok");
+}
+
+/* ============================================================
+   11. ÉVÉNEMENTS
+   ============================================================ */
+function bindEvents() {
+  /* Header / tiroir / panneau */
+  $("#btnMenu").addEventListener("click", () => { haptic(); openDrawer(); });
+  $("#btnDrawerClose").addEventListener("click", closeDrawer);
+  $("#drawerBackdrop").addEventListener("click", closeDrawer);
+  $("#btnApiKey").addEventListener("click", () => { haptic(); openAiPanel(); });
+  $("#btnAiClose").addEventListener("click", closeAiPanel);
+  $("#aiBackdrop").addEventListener("click", closeAiPanel);
+
+  $$("#drawerNav a, .drawer-bottom .drawer-nav a").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      setView(link.dataset.view);
+    });
+  });
+
+  window.addEventListener("hashchange", () => setView(currentRoute(), { history: false, scroll: false }));
+  window.addEventListener("resize", debounce(measureBanner, 150));
+
+  /* Bandeau de mise à jour */
+  $("#btnInstallUpdate").addEventListener("click", performUpdate);
+  $("#btnLaterUpdate").addEventListener("click", () => {
+    hideUpdateBanner();
+    updateState.bannerHidden = true;
+    toast("Mise à jour reportée pour cette session.", "", 2600);
+  });
+
+  /* Accueil : filtres, recherche, lecture */
+  $("#videoFilters").addEventListener("click", (event) => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    $$("#videoFilters .chip").forEach((node) => {
+      const active = node === chip;
+      node.classList.toggle("active", active);
+      node.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    videoState.filter = chip.dataset.filter;
+    renderVideos();
+  });
+
+  $("#videoSearch").addEventListener("input", debounce((event) => {
+    videoState.query = event.target.value.trim();
+    renderVideos();
+  }, 130));
+
+  $("#videoGrid").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-play]");
+    if (!target) return;
+    openVideo(target.dataset.play);
+  });
+  $("#videoGrid").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const target = event.target.closest("[data-play]");
+    if (!target) return;
+    event.preventDefault();
+    openVideo(target.dataset.play);
+  });
+
+  /* Synergies */
+  $("#itemFilters").addEventListener("click", (event) => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    $$("#itemFilters .chip").forEach((node) => node.classList.toggle("active", node === chip));
+    itemState.type = chip.dataset.type;
+    renderItems();
+  });
+  $("#itemSearch").addEventListener("input", debounce((event) => {
+    itemState.query = event.target.value.trim();
+    renderItems();
+  }, 130));
+  $("#itemGrid").addEventListener("click", (event) => {
+    const card = event.target.closest("[data-item]");
+    if (card) openItem(card.dataset.item);
+  });
+
+  /* Modales */
+  $$("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => closeModal(button.dataset.close));
+  });
+  $$(".modal").forEach((modal) => {
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal(modal.id);
+    });
+  });
+
+  /* Calculateur / simulateur */
+  $("#calcRun").addEventListener("click", () => { haptic(); runCalculator(); });
+  ["calcReels", "calcPaylines", "calcSymbolsPerReel", "calcTargetCopies", "calcSpinCost", "calcPayout", "calcBankroll", "calcDebt", "calcSpins"].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) input.addEventListener("change", runCalculator);
+  });
+  $("#simRun").addEventListener("click", () => { haptic(); runSimulator(); });
+  ["simStartDebt", "simGrowth", "simIncome", "simCash", "simRounds", "simInterest", "simScale"].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) input.addEventListener("change", runSimulator);
+  });
+
+  /* Révélation des champs mot de passe */
+  $$("[data-reveal]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.dataset.reveal);
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-label", show ? "Masquer le contenu" : "Afficher le contenu");
+    });
+  });
+
+  /* Panneau IA */
+  $("#aiProvider").addEventListener("change", onAiProviderChange);
+  $("#aiKey").addEventListener("input", () => {
+    const hasKey = Boolean(String($("#aiKey").value || "").trim());
+    setStepEnabled("stepAnalyze", hasKey);
+    if (hasKey) setLed("analyzeLed", "");
+    if ($("#analyzeStatus") && hasKey) $("#analyzeStatus").textContent = "Clé saisie — lance l'analyse.";
+  });
+  $("#btnAnalyze").addEventListener("click", analyzeAiKey);
+  $("#aiModel").addEventListener("change", () => {
+    const value = $("#aiModel").value;
+    if (value) {
+      setLed("saveLed", "wait");
+      if ($("#saveStatus")) $("#saveStatus").textContent = "Modèle sélectionné : " + value;
+    }
+  });
+  $("#btnSaveAi").addEventListener("click", saveAiConfig);
+
+  /* Paramètres / GitHub */
+  $("#btnSaveGh").addEventListener("click", () => saveGhFields(false));
+  $("#btnTestGh").addEventListener("click", testGithubConnection);
+  $("#btnCheckUpdate").addEventListener("click", () => checkForUpdates({ manual: true }));
+  $("#btnRepairUpdate").addEventListener("click", () => {
+    if (!updateState.pendingHtml || !updateState.remoteVersion) {
+      toast("Aucune mise à jour en cache : lance une vérification.", "err");
+      return;
+    }
+    writeViaSelfStorage(updateState.pendingHtml, updateState.remoteVersion)
+      .catch(() => writeViaCacheOverride(updateState.pendingHtml, updateState.remoteVersion))
+      .then((result) => {
+        logUpdate("Override manuel", result.detail);
+        toast("Override appliqué — redémarrage…", "ok");
+        setTimeout(restartApplication, 800);
+      })
+      .catch((err) => toast("Override impossible : " + (err && err.message ? err.message : "erreur"), "err"));
+  });
+  $("#btnResetStorage").addEventListener("click", resetStoredData);
+  $("#btnClearAI").addEventListener("click", clearAiConfig);
+
+  /* Clavier : fermeture empilée */
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (ui.modalOpen) { closeModal(ui.modalOpen); return; }
+    if (ui.aiOpen) { closeAiPanel(); return; }
+    if (ui.drawerOpen) closeDrawer();
+  });
+}
+
+/* ============================================================
+   12. DÉMARRAGE
+   ============================================================ */
+function syncVersionUi() {
+  $("#headerVersion").textContent = "v" + APP_VERSION;
+  $("#drawerVersion").textContent = "v" + APP_VERSION;
+  $("#settingsVersion").textContent = "v" + APP_VERSION;
+  const meta = document.querySelector('meta[name="app-version"]');
+  if (meta) meta.setAttribute("content", APP_VERSION);
+  document.title = APP_NAME + " v" + APP_VERSION + " — Compagnon CloverPit";
+}
+
+function init() {
+  syncVersionUi();
+  bindEvents();
+  setView(currentRoute(), { history: false, scroll: false, instant: true });
+
+  renderVideos();
+  renderItems();
+  renderCombos();
+
+  fillGhFields();
+  restoreAiConfig();
+  renderLastCheck();
+  renderUpdateLog();
+  updateEngineState();
+
+  runCalculator();
+  runSimulator();
+
+  // Vérification automatique de mise à jour au lancement (API GitHub, sans cache)
+  setTimeout(() => { checkForUpdates({ manual: false }); }, 1200);
+}
+
+async function boot() {
+  // 1. Un override plus récent que le fichier servi prend la main immédiatement.
+  const overridden = await applySelfOverride();
+  if (overridden) return;
+  // 2. Démarrage normal.
+  init();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", boot);
+} else {
+  boot();
+}
+</script>
+</body>
+</html>
