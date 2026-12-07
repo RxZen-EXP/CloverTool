@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.2.0">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -1023,6 +1023,58 @@ canvas{display:block;width:100%;height:auto;}
 @keyframes toastIn{from{opacity:0;transform:translate3d(0,16px,0);}to{opacity:1;transform:none;}}
 @keyframes toastOut{to{opacity:0;transform:translate3d(0,10px,0);}}
 
+
+/* ============================================================
+   ACCUEIL DYNAMIQUE & CHAT IA
+   ============================================================ */
+.home-search{margin-bottom:16px;}
+.home-search-row{display:flex;gap:8px;align-items:center;}
+.home-search-wrap{flex:1 1 auto;max-width:none;}
+.home-search-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:9px;font-size:.72rem;}
+.home-lock{display:inline-flex;align-items:center;gap:6px;color:#e7e7ef;font-weight:700;letter-spacing:.02em;}
+.home-lock strong{color:var(--red-hi);}
+.home-suggest{margin-top:11px;gap:6px;}
+.home-suggest .chip{font-size:.72rem;padding:5px 9px;}
+.home-results{margin-top:14px;border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:8px;}
+.home-hit{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:#15151b;border:1px solid var(--line);border-radius:3px;padding:9px 11px;color:var(--txt);cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease);}
+.home-hit:hover{border-color:#4a4a58;background:#1b1b23;}
+.home-hit .glyph{color:var(--red-hi);font-size:.95rem;line-height:1.2;}
+.home-hit .hit-body{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.home-hit .hit-title{font-weight:700;font-size:.84rem;}
+.home-hit .hit-meta{font-size:.7rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;}
+.home-hit .hit-sum{font-size:.76rem;color:#b9b9c6;}
+.home-search-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.home-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:20px;}
+.home-tips{display:flex;flex-direction:column;gap:9px;}
+.home-tip{display:flex;gap:9px;align-items:flex-start;font-size:.82rem;color:#c9c9d6;line-height:1.45;}
+.home-tip .idx{flex:0 0 auto;width:18px;height:18px;border-radius:2px;background:rgba(255,42,54,.14);border:1px solid rgba(255,42,54,.4);color:var(--red-hi);font-size:.66rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.home-pulse{font-size:.84rem;color:#c9c9d6;line-height:1.5;border-left:2px solid var(--red);padding-left:11px;}
+.home-pulse strong{color:var(--txt);}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;}
+.section-head h2{font-size:.95rem;letter-spacing:.08em;text-transform:uppercase;color:#dcdce6;}
+
+.chat-panel{width:min(460px,100vw);}
+.chat-body{flex:1 1 auto;overflow-y:auto;padding:16px 16px 6px;display:flex;flex-direction:column;gap:11px;}
+.chat-msg{max-width:92%;padding:9px 12px;border-radius:4px;font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+.chat-msg.ai{align-self:flex-start;background:#17171e;border:1px solid var(--line);color:#d6d6e2;}
+.chat-msg.user{align-self:flex-end;background:rgba(255,42,54,.13);border:1px solid rgba(255,42,54,.42);color:#f3f3f8;}
+.chat-msg.err{align-self:stretch;background:rgba(255,42,54,.1);border:1px solid rgba(255,42,54,.5);color:#ffb3b8;}
+.chat-msg a{color:var(--red-hi);text-decoration:underline;}
+.chat-msg .who{display:block;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.chat-empty{font-size:.8rem;color:var(--muted);line-height:1.55;}
+.chat-empty strong{color:#dedee8;}
+.chat-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 0;border-top:1px solid var(--line);}
+.chat-status{font-size:.68rem;color:var(--muted);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chat-form{display:flex;gap:8px;align-items:flex-end;padding:10px 16px calc(14px + var(--safe-bottom));}
+.chat-form textarea{flex:1 1 auto;resize:none;min-height:44px;max-height:130px;}
+.chat-form .btn{flex:0 0 auto;height:42px;}
+.chat-typing{font-size:.74rem;color:var(--muted);font-style:italic;}
+@media (max-width:820px){
+  .home-grid{grid-template-columns:1fr;}
+  .home-search-row{flex-wrap:wrap;}
+  .home-search-row .btn{width:100%;}
+}
+
 /* ============================================================
    RESPONSIVE
    ============================================================ */
@@ -1084,8 +1136,12 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.1.2</span>
+    <span class="brand-version mono" id="headerVersion">v1.2.0</span>
   </div>
+
+  <button class="icon-btn" id="btnChat" type="button" aria-label="Ouvrir le chat IA CloverPit" aria-expanded="false" aria-controls="chatPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.5-.7L3 21l1.8-5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+  </button>
 
   <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m17 4 3 3"/><path d="m14 7 2.5 2.5"/></svg>
@@ -1113,21 +1169,9 @@ canvas{display:block;width:100%;height:auto;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
         <span>Accueil<span class="nav-sub">Vidéos &amp; guides pratiques</span></span>
       </a>
-      <a href="#calculateur" data-view="calculateur">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>
-        <span>Probabilités &amp; Cotes<span class="nav-sub">Chances de tirage / risque</span></span>
-      </a>
-      <a href="#synergies" data-view="synergies">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span>Synergies &amp; Objets<span class="nav-sub">Combos &amp; modificateurs</span></span>
-      </a>
       <a href="#tierlist" data-view="tierlist">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
         <span>Tier List<span class="nav-sub">Charmes &amp; porte-bonheur SSS → F</span></span>
-      </a>
-      <a href="#simulateur" data-view="simulateur">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
-        <span>Simulateur Run / Dette<span class="nav-sub">Paliers &amp; gestion des tours</span></span>
       </a>
     </nav>
   </div>
@@ -1136,12 +1180,12 @@ canvas{display:block;width:100%;height:auto;}
     <nav class="drawer-nav">
       <a href="#parametres" data-view="parametres">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
-        <span>Paramètres<span class="nav-sub">Version, GitHub, stockage</span></span>
+        <span>Paramètres<span class="nav-sub">Clé API &amp; stockage</span></span>
       </a>
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.1.2</span>
+      <span class="mono" id="drawerVersion">v1.2.0</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1156,7 +1200,48 @@ canvas{display:block;width:100%;height:auto;}
     <div class="page-head">
       <span class="eyebrow">Hub CloverPit</span>
       <h1 id="h-accueil">Survis à la dette. Brise la machine.</h1>
-      <p>Guides vidéo vérifiés, stratégies de scaling et calculs de probabilités pour CloverPit. Filtre par niveau ou cherche un sujet précis (clover build, intérêts, patterns, rerolls).</p>
+      <p id="homeIntro">Chargement du briefing…</p>
+    </div>
+
+    <!-- Recherche dédiée : périmètre CloverPit verrouillé -->
+    <div class="card card-pad home-search">
+      <form id="homeSearchForm" role="search" autocomplete="off">
+        <div class="home-search-row">
+          <div class="search-wrap home-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="homeSearch" placeholder="Comment gagner une run avec les trèfles…" aria-label="Rechercher du contenu CloverPit" autocomplete="off">
+          </div>
+          <button class="btn btn-primary" id="btnHomeSearch" type="submit">Chercher</button>
+        </div>
+        <div class="home-search-foot">
+          <span class="home-lock"><span aria-hidden="true">🔒</span> Périmètre verrouillé&nbsp;: <strong>CloverPit</strong></span>
+          <span class="muted">Résultats FR&nbsp;/&nbsp;EN uniquement — jamais d'autre jeu, jamais d'autre langue.</span>
+        </div>
+        <div class="chips home-suggest" id="homeSuggest"></div>
+      </form>
+      <div class="home-results" id="homeSearchResults" hidden></div>
+    </div>
+
+    <!-- Contenu généré à chaque chargement -->
+    <div class="home-grid">
+      <div class="card card-pad">
+        <div class="card-title">Briefing de la run</div>
+        <div id="homeBrief"></div>
+        <div class="card-title" style="margin-top:16px;">Tips du moment</div>
+        <div class="home-tips" id="homeTips"></div>
+      </div>
+      <div class="card card-pad">
+        <div class="card-title">Le savais-tu&nbsp;?</div>
+        <div class="home-pulse" id="homePulse"></div>
+        <div class="card-title" style="margin-top:16px;">Chat IA CloverPit</div>
+        <p class="muted" style="font-size:.82rem;margin:0 0 10px;">Une experte du jeu, branchée sur ta clé API : mécaniques, synergies, gestion de boutique, plans de run.</p>
+        <button class="btn btn-primary btn-block" id="btnHomeChat" type="button">Ouvrir le chat IA</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Vidéos du moment</h2>
+      <button class="btn btn-ghost btn-sm" id="btnShuffleVideos" type="button">Renouveler la sélection</button>
     </div>
 
     <div class="toolbar">
@@ -1168,7 +1253,7 @@ canvas{display:block;width:100%;height:auto;}
       </div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="videoSearch" placeholder="Rechercher une vidéo, un combo…" aria-label="Rechercher dans les vidéos" autocomplete="off">
+        <input type="search" id="videoSearch" placeholder="Filtrer les vidéos du hub…" aria-label="Rechercher dans les vidéos" autocomplete="off">
       </div>
     </div>
 
@@ -1179,128 +1264,8 @@ canvas{display:block;width:100%;height:auto;}
       <p class="muted" style="font-size:.82rem;margin:0;">
         À chaque <strong style="color:var(--txt)">deadline</strong>, la dette augmente. Les gains de la machine doivent couvrir la somme due
         avant la fin du tour : au-delà, la run s'arrête. Priorité absolue au <strong style="color:var(--txt)">scaling multiplicatif</strong>
-        (valeurs de symboles, multiplicateurs de pattern, charmes d'intérêts) plutôt qu'au gain immédiat. Utilise le calculateur pour
-        quantifier le risque réel d'un spin et le simulateur pour anticiper tes paliers de dette.
+        (valeurs de symboles, multiplicateurs de pattern, charmes d'intérêts) plutôt qu'au gain immédiat.
       </p>
-    </div>
-  </section>
-
-  <!-- ---------- CALCULATEUR ---------- -->
-  <section class="view" id="view-calculateur" aria-labelledby="h-calc">
-    <div class="page-head">
-      <span class="eyebrow">Outil compagnon</span>
-      <h1 id="h-calc">Calculateur de probabilités &amp; cotes</h1>
-      <p>Modélise ta machine : chances d'alignement, espérance par spin, et probabilité réelle d'atteindre la dette avant la faillite (Monte-Carlo).</p>
-    </div>
-
-    <div class="grid-2" style="align-items:start;">
-      <div class="card card-pad">
-        <div class="card-title">Paramètres de la machine</div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="calcReels">Rouleaux</label>
-            <input type="number" id="calcReels" min="1" max="6" step="1" value="3" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="calcPaylines">Lignes payantes</label>
-            <input type="number" id="calcPaylines" min="1" max="20" step="1" value="3" inputmode="numeric">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="calcSymbolsPerReel">Symboles distincts par rouleau</label>
-          <input type="number" id="calcSymbolsPerReel" min="2" max="30" step="1" value="7" inputmode="numeric">
-          <div class="hint">Nombre de symboles physiques sur un rouleau (le dénominateur de la probabilité).</div>
-        </div>
-
-        <div class="field">
-          <label for="calcTargetCopies">Occurrences du symbole visé <span class="muted">(par rouleau)</span></label>
-          <input type="number" id="calcTargetCopies" min="1" max="20" step="1" value="1" inputmode="numeric">
-          <div class="hint">Ex. : 1 clover sur 7 symboles → 14,3 % par rouleau.</div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="calcSpinCost">Mise par spin</label>
-            <input type="number" id="calcSpinCost" min="0.01" step="0.01" value="5" inputmode="decimal">
-          </div>
-          <div class="field">
-            <label for="calcPayout">Gain par alignement</label>
-            <input type="number" id="calcPayout" min="0" step="0.01" value="900" inputmode="decimal">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="calcBankroll">Trésorerie disponible</label>
-            <input type="number" id="calcBankroll" min="0" step="1" value="50" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="calcDebt">Dette à payer</label>
-            <input type="number" id="calcDebt" min="1" step="1" value="150" inputmode="numeric">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="calcSpins">Spins max avant deadline</label>
-          <input type="number" id="calcSpins" min="1" max="500" step="1" value="30" inputmode="numeric">
-        </div>
-
-        <button class="btn btn-primary btn-block" id="calcRun" type="button" style="margin-top:4px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg>
-          Calculer les cotes
-        </button>
-      </div>
-
-      <div class="settings-stack">
-        <div class="card card-pad">
-          <div class="card-title">Résultats</div>
-          <div class="stat-row" id="calcStats"></div>
-          <div style="margin-top:14px;">
-            <div class="label" style="margin-bottom:8px;">Distribution des gains sur la run (Monte-Carlo)</div>
-            <canvas id="calcHisto" width="640" height="180" aria-label="Histogramme des résultats simulés"></canvas>
-            <div class="status-line"><span class="led ok"></span><span id="calcSimNote">Simulation en attente.</span></div>
-          </div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-title">Lecture stratégique</div>
-          <div id="calcAdvice" class="combo-list">
-            <div class="combo-row"><span class="rank">i</span><span>Renseigne tes valeurs puis lance le calcul pour obtenir une recommandation de risque.</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ---------- SYNERGIES ---------- -->
-  <section class="view" id="view-synergies" aria-labelledby="h-syn">
-    <div class="page-head">
-      <span class="eyebrow">Base de données</span>
-      <h1 id="h-syn">Synergies &amp; objets</h1>
-      <p>Charmes, symboles et modificateurs : effets, raretés et combos qui font passer une run de « survivante » à « cassée ». Clique une carte pour voir ses synergies détaillées.</p>
-    </div>
-
-    <div class="toolbar">
-      <div class="chips" id="itemFilters" role="tablist" aria-label="Filtrer par type">
-        <button class="chip active" data-type="all" type="button">Tout</button>
-        <button class="chip" data-type="charme" type="button">Charmes</button>
-        <button class="chip" data-type="symbole" type="button">Symboles</button>
-        <button class="chip" data-type="pattern" type="button">Patterns</button>
-        <button class="chip" data-type="modificateur" type="button">Modificateurs</button>
-      </div>
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="itemSearch" placeholder="Chercher un objet, un effet…" aria-label="Rechercher un objet" autocomplete="off">
-      </div>
-    </div>
-
-    <div class="item-grid" id="itemGrid" aria-live="polite"></div>
-
-    <div class="card card-pad" style="margin-top:18px;">
-      <div class="card-title">Combos de référence</div>
-      <div class="combo-list" id="comboList"></div>
     </div>
   </section>
 
@@ -1339,93 +1304,6 @@ canvas{display:block;width:100%;height:auto;}
     <div class="card card-pad" style="margin-top:18px;">
       <div class="card-title">Comment lire les paliers</div>
       <div class="combo-list" id="tierLegend"></div>
-    </div>
-  </section>
-
-  <!-- ---------- SIMULATEUR ---------- -->
-  <section class="view" id="view-simulateur" aria-labelledby="h-sim">
-    <div class="page-head">
-      <span class="eyebrow">Optimisation</span>
-      <h1 id="h-sim">Simulateur de run &amp; dette</h1>
-      <p>Projette tes paliers de dette et le revenu par tour nécessaire. Identifie le tour où ton build décroche avant qu'il ne soit trop tard.</p>
-    </div>
-
-    <div class="grid-2" style="align-items:start;">
-      <div class="card card-pad">
-        <div class="card-title">Configuration de la run</div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="simStartDebt">Dette initiale</label>
-            <input type="number" id="simStartDebt" min="1" step="1" value="100" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="simGrowth">Croissance / palier (%)</label>
-            <input type="number" id="simGrowth" min="0" max="400" step="1" value="55" inputmode="numeric">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="simIncome">Revenu moyen par tour</label>
-            <input type="number" id="simIncome" min="0" step="1" value="120" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="simCash">Cash actuel</label>
-            <input type="number" id="simCash" min="0" step="1" value="30" inputmode="numeric">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="simRounds">Nombre de paliers</label>
-            <input type="number" id="simRounds" min="3" max="20" step="1" value="10" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label for="simInterest">Intérêts / tour (%)</label>
-            <input type="number" id="simInterest" min="0" max="100" step="1" value="10" inputmode="numeric">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="simScale">Accélération de scaling par tour (%)</label>
-          <input type="number" id="simScale" min="0" max="200" step="1" value="40" inputmode="numeric">
-          <div class="hint">Croissance estimée de ton revenu grâce aux achats de charmes / upgrades.</div>
-        </div>
-
-        <button class="btn btn-primary btn-block" id="simRun" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
-          Simuler la run
-        </button>
-      </div>
-
-      <div class="settings-stack">
-        <div class="card card-pad">
-          <div class="card-title">Verdict</div>
-          <div id="simVerdict" class="combo-list">
-            <div class="combo-row"><span class="rank">i</span><span>Configure la run puis lance la simulation.</span></div>
-          </div>
-          <div class="bars" id="simBars" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-title">Paliers de dette</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tour</th>
-                  <th class="num">Dette</th>
-                  <th class="num">Revenu</th>
-                  <th class="num">Couverture</th>
-                  <th>Statut</th>
-                </tr>
-              </thead>
-              <tbody id="simTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1593,6 +1471,32 @@ canvas{display:block;width:100%;height:auto;}
   </div>
 </aside>
 
+<!-- ===================== PANNEAU CHAT IA ===================== -->
+<div class="panel-backdrop" id="chatBackdrop"></div>
+<aside class="side-panel chat-panel" id="chatPanel" aria-hidden="true" aria-labelledby="chatPanelTitle">
+  <div class="side-panel-head">
+    <span class="ttl" id="chatPanelTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.5-.7L3 21l1.8-5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>
+      Experte CloverPit
+    </span>
+    <button class="modal-close" type="button" id="btnChatClose" aria-label="Fermer le chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="chat-body" id="chatLog" aria-live="polite"></div>
+
+  <div class="chat-foot">
+    <span class="chat-status" id="chatStatus">Chat non configuré.</span>
+    <button class="btn btn-ghost btn-sm" id="btnChatClear" type="button">Effacer</button>
+  </div>
+
+  <form class="chat-form" id="chatForm" autocomplete="off">
+    <textarea id="chatInput" rows="2" placeholder="Demande un build, une synergie, un plan de boutique…" aria-label="Message pour l'experte CloverPit"></textarea>
+    <button class="btn btn-primary" id="btnChatSend" type="submit">Envoyer</button>
+  </form>
+</aside>
+
 <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
 <script>
@@ -1604,7 +1508,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.1.2";
+const APP_VERSION = "1.2.0";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -1787,7 +1691,7 @@ function unlockScroll() {
 /* ============================================================
    2. NAVIGATION : DRAWER, ROUTEUR, PANNEAU API
    ============================================================ */
-const VIEWS = ["accueil", "calculateur", "synergies", "tierlist", "simulateur", "parametres"];
+const VIEWS = ["accueil", "tierlist", "parametres"];
 const ui = {
   drawerOpen: false,
   aiOpen: false,
@@ -2009,7 +1913,7 @@ const VIDEOS = [
   }
 ];
 
-const videoState = { filter: "all", query: "" };
+const videoState = { filter: "all", query: "", seed: Math.random() };
 
 function matchesVideo(video, filter, query) {
   const byFilter = filter === "all" || video.level === filter;
@@ -2022,7 +1926,8 @@ function matchesVideo(video, filter, query) {
 function renderVideos() {
   const grid = $("#videoGrid");
   if (!grid) return;
-  const list = VIDEOS.filter((video) => matchesVideo(video, videoState.filter, videoState.query));
+  const matches = VIDEOS.filter((video) => matchesVideo(video, videoState.filter, videoState.query));
+  const list = pickVideoSample(matches, 6);
 
   if (!list.length) {
     grid.innerHTML = '<div class="empty-state"><span class="big">♣</span>Aucune vidéo ne correspond à cette recherche.<br><span class="muted" style="font-size:.78rem;">Essaie « clover », « dette », « intérêts » ou réinitialise les filtres.</span></div>';
@@ -2073,186 +1978,189 @@ function openVideo(id) {
   openModal("videoModal");
 }
 
+
 /* ============================================================
-   4. BASE DE DONNÉES : SYNERGIES & OBJETS
+   3 bis. ACCUEIL DYNAMIQUE + RECHERCHE VERROUILLÉE CLOVERPIT
+   Contenu régénéré à chaque chargement : briefing, tips,
+   anecdote et sélection vidéo aléatoire.
    ============================================================ */
-const RARITY_LABEL = { commun: "Commun", rare: "Rare", epique: "Épique", legendaire: "Légendaire" };
 
-const ITEMS = [
-  {
-    id: "hamsa", name: "Main de Hamsa", type: "charme", rarity: "legendaire",
-    effect: "Chaque alignement gagnant augmente définitivement la valeur des symboles impliqués.",
-    tags: ["valeur", "permanent", "scaling"],
-    synergies: ["À combiner avec un pattern à déclencheurs pour multiplier les incréments par tour.", "Devient incontrôlable avec les charmes de duplication : sécurise la dette avant.", "Meilleur en milieu de run, quand les alignements sont déjà fréquents."]
-  },
-  {
-    id: "trefle", name: "Trèfle (Clover)", type: "symbole", rarity: "epique",
-    effect: "Symbole central des builds de scaling : sa valeur grimpe et se propage aux patterns clover.",
-    tags: ["clover", "pattern", "valeur"],
-    synergies: ["Clover + multiplicateur de pattern : chaque alignement amplifie la valeur suivante.", "Faible base : il faut au moins 2 charmes de support avant d'en faire la colonne vertébrale.", "Aime les rerolls ciblés pour forcer l'alignement au bon moment."]
-  },
-  {
-    id: "fer-a-cheval", name: "Fer à cheval", type: "charme", rarity: "rare",
-    effect: "Améliore la probabilité d'apparition d'un symbole favori sur les rouleaux.",
-    tags: ["chance", "probabilité", "symbole"],
-    synergies: ["Empile 2 exemplaires pour rendre un alignement quasi systématique.", "Combiné à un pattern unique scoré plusieurs fois, il casse l'économie du jeu.", "À éviter si ta valeur de symbole est encore trop basse : tu gagnes souvent peu."]
-  },
-  {
-    id: "chat-porte-bonheur", name: "Chat porte-bonheur", type: "charme", rarity: "rare",
-    effect: "Génère des pièces passives à chaque spin, indépendamment du résultat.",
-    tags: ["passif", "pièces", "économie"],
-    synergies: ["Idéal en début de run pour financer les rerolls.", "S'efface face aux builds multiplicatifs en milieu de partie : prévois de le remplacer.", "Synergie forte avec les charmes d'intérêts (revenu stable = intérêts réguliers)."]
-  },
-  {
-    id: "billet", name: "Ticket doré", type: "modificateur", rarity: "epique",
-    effect: "Les gains d'un tour peuvent être convertis en multiplicateur permanent pour le suivant.",
-    tags: ["multiplicateur", "temporaire", "risque"],
-    synergies: ["À activer quand la dette du prochain palier est déjà couverte.", "Dangereux en fin de deadline : ne convertis jamais ta couverture.", "Combiné aux intérêts, il transforme un surplus en courbe exponentielle."]
-  },
-  {
-    id: "interet", name: "Livret d'intérêts", type: "charme", rarity: "epique",
-    effect: "Verse un pourcentage du cash non dépensé à la fin de chaque tour.",
-    tags: ["intérêts", "économie", "scaling"],
-    synergies: ["Le duo gagnant : intérêts + multiplicateur de gain plutôt que gain brut.", "Ne dépense pas tout : garder du cash est une décision offensive.", "Devient le moteur principal après 6-7 paliers."]
-  },
-  {
-    id: "diamant", name: "Diamant", type: "symbole", rarity: "rare",
-    effect: "Symbole à haute valeur unitaire, souvent utilisé comme déclencheur de pattern.",
-    tags: ["diamant", "pattern", "déclencheur"],
-    synergies: ["Diamant + déclencheurs : un pattern scoré plusieurs fois par spin.", "Fonctionne mieux avec peu de symboles distincts sur les rouleaux.", "Complémentaire d'un build clover pour couvrir les spins sans alignement."]
-  },
-  {
-    id: "citron", name: "Citron", type: "symbole", rarity: "commun",
-    effect: "Symbole fréquent et bon marché, utile pour stabiliser les gains précoces.",
-    tags: ["fréquent", "early", "stable"],
-    synergies: ["Base saine pour les deux premiers paliers, à recycler ensuite.", "Synergie avec les charmes de chance : fréquence élevée = revenus réguliers.", "Ne scale pas : ne construis pas de run entière dessus."]
-  },
-  {
-    id: "pattern-ligne", name: "Pattern Ligne", type: "pattern", rarity: "commun",
-    effect: "Paie lorsque tous les rouleaux affichent le même symbole sur la ligne active.",
-    tags: ["ligne", "alignement", "base"],
-    synergies: ["Le plus simple à déclencher ; sert de socle aux multiplicateurs.", "Avec 3 rouleaux et 7 symboles, la base d'alignement est de ~0,3 % par ligne.", "À évaluer avec le calculateur avant d'investir dedans."]
-  },
-  {
-    id: "pattern-bloc", name: "Pattern Bloc", type: "pattern", rarity: "rare",
-    effect: "Paie sur des groupes de symboles adjacents plutôt que sur une ligne unique.",
-    tags: ["bloc", "zone", "couverture"],
-    synergies: ["Couverture supérieure au pattern ligne sur les machines larges.", "Plus sensible au nombre de rouleaux : recalcule les cotes après changement.", "Synergie avec les charmes de duplication d'alignement."]
-  },
-  {
-    id: "pattern-clover", name: "Pattern Clover", type: "pattern", rarity: "epique",
-    effect: "Multiplie la valeur de tous les trèfles alignés sur le tour.",
-    tags: ["clover", "multiplicateur", "build"],
-    synergies: ["Cœur du build clover : monte-le avant d'acheter d'autres charmes.", "Chaque niveau supplémentaire change radicalement la courbe de dette.", "Combiné à Hamsa, la valeur ne redescend plus."]
-  },
-  {
-    id: "reroll", name: "Jeton de reroll", type: "modificateur", rarity: "rare",
-    effect: "Relance un rouleau unique en conservant les autres en place.",
-    tags: ["reroll", "contrôle", "prise-de-risque"],
-    synergies: ["Permet de forcer un alignement quand deux rouleaux sont déjà bons.", "Rentable uniquement si le gain espéré dépasse le coût du jeton.", "À garder pour les derniers spins d'un palier serré."]
-  },
-  {
-    id: "duplicate", name: "Duplication", type: "charme", rarity: "legendaire",
-    effect: "Copie l'effet du charme adjacent à chaque déclenchement.",
-    tags: ["duplication", "combo", "explosif"],
-    synergies: ["Copie un charme de valeur ou d'intérêts : effet doublé sans coût d'emplacement supplémentaire.", "Attention à l'ordre d'emplacement, la copie est directionnelle.", "Le combo le plus instable du jeu : surveille ta dette pendant la montée."]
-  },
-  {
-    id: "deadline", name: "Deadline", type: "modificateur", rarity: "commun",
-    effect: "La dette augmente à chaque palier ; son montant est affiché avant la fin du tour.",
-    tags: ["dette", "pression", "tour"],
-    synergies: ["Négocie toujours la couverture du palier suivant avant d'investir.", "Anticipe avec le simulateur : la croissance est rarement linéaire.", "Un palier survécu de justesse coûte plus cher que deux paliers confortables."]
-  },
-  {
-    id: "tiroir", name: "Tiroir (Drawer)", type: "modificateur", rarity: "rare",
-    effect: "Donne accès à des objets conservés hors machine, activables au bon moment.",
-    tags: ["inventaire", "contrôle", "survie"],
-    synergies: ["Stocke-y de quoi couvrir une deadline critique.", "Ne remplis pas le tiroir d'objets de gain immédiat.", "Synergie avec les charmes conditionnels (déclenchés à l'ouverture)."]
-  },
-  {
-    id: "telephone", name: "Appel téléphonique", type: "modificateur", rarity: "epique",
-    effect: "Événement de tour proposant un choix risqué ou une offre de dette.",
-    tags: ["événement", "choix", "dette"],
-    synergies: ["Accepte l'offre seulement si ton revenu par tour peut l'absorber.", "Refuser peut être optimal en fin de scaling.", "Combiné aux intérêts, l'offre devient souvent rentable."]
-  },
-  {
-    id: "carte-holo", name: "Carte holographique", type: "charme", rarity: "legendaire",
-    effect: "Charme de collection à effet unique, très rare, souvent conditionnel.",
-    tags: ["collection", "rare", "conditionnel"],
-    synergies: ["Lis la condition avant de l'équiper : inactive, elle occupe un emplacement.", "Certaines cartes récompensent les runs longues plutôt que le burst.", "À farmer sur des runs déjà sécurisées."]
-  },
-  {
-    id: "multiplicateur-global", name: "Multiplicateur global", type: "modificateur", rarity: "legendaire",
-    effect: "Applique un facteur à l'ensemble des gains de la machine.",
-    tags: ["global", "multiplicateur", "fin-de-run"],
-    synergies: ["Le plus efficace après avoir monté les valeurs de base.", "Avant les valeurs de base, son rendement est médiocre.", "Combiné aux intérêts : la dette devient triviale."]
+/** Tirage aléatoire sans remise (Fisher-Yates sur copie). */
+function pickRandom(list, count) {
+  const pool = list.slice();
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
+  return pool.slice(0, Math.max(0, count));
+}
+
+/** Sélection vidéo du moment : renouvelée à chaque rendu ou sur demande. */
+function pickVideoSample(list, count) {
+  if (!list.length) return list;
+  const shuffled = pickRandom(list, list.length);
+  return shuffled.slice(0, Math.min(count, list.length));
+}
+
+const HOME_INTROS = [
+  "CloverPit est un roguelike de machine à sous : chaque tour, la dette grimpe et la machine doit la rembourser avant la deadline. Tout CloverTool est là pour ça — vidéos vérifiées, tier list des 201 charmes et une experte IA pour trancher tes décisions.",
+  "Une run de CloverPit se gagne avant le spin : ce que tu achètes entre deux deadlines décide de ta survie. Briefing du jour, tips tirés au sort et tier list complète pour choisir sans hésiter.",
+  "La dette monte plus vite que tes gains si tu empiles des effets plats. CloverTool t'aide à viser le scaling multiplicatif : valeurs de symboles, multiplicateurs de pattern et intérêts composés.",
+  "Trois ressources à équilibrer dans CloverPit : les tickets, les emplacements de charmes et les spins. Ce hub rassemble les guides vidéo, les fiches de charmes et un chat IA spécialisé pour arbitrer tes choix."
 ];
 
-const COMBOS = [
-  { name: "Clover exponentiel", text: "Trèfle + Pattern Clover + Hamsa : chaque alignement augmente la valeur, chaque valeur augmente l'alignement suivant. Monte le pattern avant tout achat de valeur." },
-  { name: "Machine à intérêts", text: "Livret d'intérêts + Chat porte-bonheur : revenu passif garanti, puis intérêts composés sur le cash non dépensé. Ne dépense jamais ta réserve." },
-  { name: "Un pattern, trois paiements", text: "Diamant + Duplication + déclencheurs : un seul alignement scoré plusieurs fois. Plus stable qu'un build multi-lignes dispersé." },
-  { name: "Contrôle des rouleaux", text: "Fer à cheval ×2 + Jeton de reroll : apparition quasi systématique du symbole favori, reroll réservé aux deux derniers rouleaux." },
-  { name: "Sniper de deadline", text: "Ticket doré + Tiroir : sécurise la dette du palier suivant, puis convertis le surplus en multiplicateur permanent. Jamais de conversion sans couverture." }
+const HOME_BRIEFS = [
+  "Objectif de la session : couvrir la prochaine deadline <strong>sans casser ton moteur de scaling</strong>. Achète d'abord ce qui produit, garde une réserve pour les rerolls, et ne remplis jamais tous tes emplacements avec des effets conditionnels.",
+  "Priorité absolue : <strong>un moteur de gains qui grandit</strong> (valeurs de symboles, multiplicateurs de pattern, intérêts). Les charmes à gain fixe ne servent qu'à passer la première ou la deuxième deadline.",
+  "Règle de sûreté : avant d'acheter, demande-toi si l'objet paie <strong>cette deadline</strong> ou seulement la suivante. Les deux sont utiles — mais jamais au prix de la survie immédiate.",
+  "La boutique est un budget, pas une liste de courses : <strong>deux bons charmes battent quatre charmes moyens</strong>, et un emplacement vide vaut souvent mieux qu'un effet qui ne se déclenche jamais."
 ];
 
-const itemState = { type: "all", query: "" };
+const HOME_TIPS = [
+  "Les charmes à restauration de spins (Cat Food en tête) allongent chaque round : plus de spins, c'est plus de patterns, donc plus de scaling sur toute la run.",
+  "Un pattern de 4 symboles répété vaut mieux que trois petits patterns : les multiplicateurs de pattern se cumulent sur le même spin.",
+  "Garde toujours de quoi payer un ou deux rerolls : la boutique te propose parfois exactement la pièce qui manque à ton build.",
+  "Les effets « jusqu'à la fin du round » et « jusqu'à la fin de la deadline » ne se valent pas : le second porte ta dette suivante.",
+  "Ne sur-investis pas dans la valeur d'un seul symbole si tu n'as pas encore de multiplicateur de pattern : les deux se multiplient.",
+  "Les charmes sans emplacement (Car Battery, Garbage de chirurgie) sont gratuits en place : ce sont les meilleurs achats quand tes emplacements saturent.",
+  "Le téléphone peut te donner de l'espace, des valeurs ou des restocks : note ce que tu as choisi, les effets à double déclenchement en profitent.",
+  "Un restock de boutique n'est pas toujours bon : si un item trop cher pour toi vient d'apparaître, le reroll le remplace définitivement.",
+  "Les charmes sacrés se déclenchent sur des seuils (999, patterns, répétitions) : construis autour d'eux plutôt que de les prendre en passant.",
+  "La chirurgie fabrique des charmes sur mesure : elle sert à combler un trou de build, pas à collectionner.",
+  "Avant la deadline la plus chère, arrête d'acheter : la trésorerie qui paie la dette compte plus que le dernier charme.",
+  "Les intérêts composés ne se voient pas tout de suite : ils deviennent décisifs sur les deadlines tardives, pas au tour 2.",
+  "Un effet conditionnel sans condition remplie est un emplacement perdu : vérifie que ton build déclenche vraiment le bouton rouge, les 5+ patterns ou les 999.",
+  "Les symboles rares ne valent que si tu peux les aligner : regarde ton rouleau avant de monter leur valeur."
+];
 
-function renderItems() {
-  const grid = $("#itemGrid");
-  if (!grid) return;
-  const query = itemState.query.toLowerCase();
-  const list = ITEMS.filter((item) => {
-    if (itemState.type !== "all" && item.type !== itemState.type) return false;
-    if (!query) return true;
-    const hay = (item.name + " " + item.effect + " " + item.tags.join(" ") + " " + item.synergies.join(" ")).toLowerCase();
-    return query.split(/\s+/).filter(Boolean).every((word) => hay.indexOf(word) >= 0);
-  });
+const HOME_PULSE = [
+  "Le scaling multiplicatif de CloverPit n'est pas une option : les paliers de dette sont exponentiels, une stratégie linéaire finit toujours par céder.",
+  "Un charme qui double un déclenchement (type bouton rouge) vaut plus que deux charmes séparés : il multiplie tout ce que tu as déjà construit.",
+  "Les emplacements sont la vraie monnaie du jeu : chaque charme sans emplacement est un gain net sur toute la run.",
+  "Les patterns de 4+ symboles sont le seuil de la plupart des effets de scaling : construis tes rouleaux autour de ce seuil.",
+  "Un rouleau bien couvert bat un rouleau à valeur unique : tu veux des déclenchements réguliers, pas un jackpot hypothétique.",
+  "La dette augmente à chaque deadline ; les effets permanents (valeurs définitives, charmes sacrés) sont les seuls qui suivent cette courbe.",
+  "Les rerolls sont une ressource stratégique : les dépenser tôt pour un moteur de scaling vaut mieux que les garder pour un gain immédiat.",
+  "Le tiroir te permet de garder des objets hors boutique : c'est de la mémoire de build, pas du stockage passif.",
+  "Un build qui dépend d'un seul pattern est fragile : les charmes à déclenchement multiple lissent la variance.",
+  "Les charmes à gain immédiat sont des béquilles de début de run : planifie leur remplacement avant la deadline 5."
+];
 
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty-state"><span class="big">♣</span>Aucun objet trouvé.<br><span class="muted" style="font-size:.78rem;">Essaie un autre filtre ou un terme plus court.</span></div>';
+const HOME_SUGGESTIONS = [
+  "comment gagner une run avec les trèfles",
+  "run parfaite",
+  "build intérêts composés",
+  "quels charmes acheter au début",
+  "gestion de la boutique et des rerolls",
+  "synergies bouton rouge",
+  "atteindre la vraie fin",
+  "comment scaler les valeurs de symboles"
+];
+
+/** Affiche le briefing, les tips et l'anecdote du chargement courant. */
+function renderHome() {
+  const intro = $("#homeIntro");
+  if (intro) intro.textContent = pickRandom(HOME_INTROS, 1)[0];
+
+  const brief = $("#homeBrief");
+  if (brief) {
+    brief.innerHTML = '<p class="muted" style="font-size:.85rem;margin:0 0 10px;line-height:1.55;">' +
+      pickRandom(HOME_BRIEFS, 1)[0] + '</p>' +
+      '<div class="home-tips">' +
+        '<div class="home-tip"><span class="idx">1</span><span><strong style="color:var(--txt)">Deadline</strong> — la dette à payer avant la fin du tour.</span></div>' +
+        '<div class="home-tip"><span class="idx">2</span><span><strong style="color:var(--txt)">Moteur</strong> — ce qui fait grandir tes gains à chaque round.</span></div>' +
+        '<div class="home-tip"><span class="idx">3</span><span><strong style="color:var(--txt)">Emplacements</strong> — la contrainte qui rend chaque achat définitif.</span></div>' +
+      '</div>';
+  }
+
+  const tips = $("#homeTips");
+  if (tips) {
+    tips.innerHTML = pickRandom(HOME_TIPS, 3).map((tip, index) =>
+      '<div class="home-tip"><span class="idx">' + (index + 1) + '</span><span>' + escapeHtml(tip) + '</span></div>'
+    ).join("");
+  }
+
+  const pulse = $("#homePulse");
+  if (pulse) pulse.innerHTML = escapeHtml(pickRandom(HOME_PULSE, 1)[0]);
+
+  renderHomeSuggestions();
+}
+
+/** Puces de recherche suggérées, retirées au sort. */
+function renderHomeSuggestions() {
+  const host = $("#homeSuggest");
+  if (!host) return;
+  host.innerHTML = pickRandom(HOME_SUGGESTIONS, 4).map((query) =>
+    '<button class="chip" type="button" data-query="' + escapeHtml(query) + '">' + escapeHtml(query) + '</button>'
+  ).join("");
+}
+
+/** Normalise une chaîne pour la recherche (minuscules, sans accents ni ponctuation). */
+function normalizeSearch(value) {
+  return String(value == null ? "" : value)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/clover\s*pit|cloverpit/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function videoHaystack(video) {
+  return normalizeSearch([
+    video.title, video.channel, video.category, video.summary, (video.points || []).join(" ")
+  ].join(" "));
+}
+
+/**
+ * URL YouTube verrouillée sur CloverPit : le mot-clé est toujours ajouté,
+ * même si l'utilisateur ne l'a pas tapé. Filtre « Vidéo » + interface FR.
+ */
+function youtubeScopedUrl(rawQuery) {
+  const cleaned = String(rawQuery == null ? "" : rawQuery).replace(/clover\s*pit/gi, " ").replace(/\s+/g, " ").trim();
+  const query = (cleaned ? cleaned + " " : "") + "CloverPit";
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) + "&sp=EgIQAQ%3D%3D&hl=fr";
+}
+
+/** Recherche locale (catalogue FR/EN) + lien YouTube cadré CloverPit. */
+function runHomeSearch(rawQuery) {
+  const host = $("#homeSearchResults");
+  if (!host) return;
+  const query = String(rawQuery == null ? "" : rawQuery).trim();
+  if (!query) {
+    host.hidden = true;
+    host.innerHTML = "";
     return;
   }
 
-  grid.innerHTML = list.map((item) => '' +
-    '<button class="item-card" type="button" data-item="' + escapeHtml(item.id) + '" style="--rar:' + (item.rarity === "legendaire" ? "#E6B34A" : item.rarity === "epique" ? "#B078FF" : item.rarity === "rare" ? "#5AA9FF" : "#4a4a57") + '">' +
-      '<div class="item-top">' +
-        '<span class="item-name">' + escapeHtml(item.name) + '</span>' +
-        '<span class="rar rar-' + item.rarity + '">' + escapeHtml(RARITY_LABEL[item.rarity] || item.rarity) + '</span>' +
-      '</div>' +
-      '<span class="item-type">' + escapeHtml(item.type) + '</span>' +
-      '<p class="item-desc">' + escapeHtml(item.effect) + '</p>' +
-      '<div class="item-tags">' + item.tags.map((tag) => '<span class="tag">' + escapeHtml(tag) + '</span>').join("") + '</div>' +
+  const words = normalizeSearch(query).split(" ").filter(Boolean);
+  const hits = VIDEOS.filter((video) => {
+    const hay = videoHaystack(video);
+    return words.every((word) => hay.indexOf(word) >= 0);
+  }).slice(0, 4);
+
+  const rows = hits.map((video) =>
+    '<button class="home-hit" type="button" data-play="' + escapeHtml(video.id) + '">' +
+      '<span class="glyph" aria-hidden="true">▶</span>' +
+      '<span class="hit-body">' +
+        '<span class="hit-title">' + escapeHtml(video.title) + '</span>' +
+        '<span class="hit-meta">' + escapeHtml(video.channel) + ' · ' + escapeHtml(video.category) + '</span>' +
+        '<span class="hit-sum">' + escapeHtml(video.summary) + '</span>' +
+      '</span>' +
     '</button>'
   ).join("");
-}
 
-function openItem(id) {
-  const item = ITEMS.filter((entry) => entry.id === id)[0];
-  if (!item) return;
-  $("#itemModalTitle").textContent = item.name;
-  $("#itemModalBody").innerHTML = '' +
-    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
-      '<span class="rar rar-' + item.rarity + '">' + escapeHtml(RARITY_LABEL[item.rarity] || item.rarity) + '</span>' +
-      '<span class="item-type">' + escapeHtml(item.type) + '</span>' +
-    '</div>' +
-    '<p style="font-size:.86rem;color:#c4c4d0;">' + escapeHtml(item.effect) + '</p>' +
-    '<div class="card-title" style="margin-top:16px;">Synergies</div>' +
-    '<div class="combo-list">' + item.synergies.map((line, index) =>
-      '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span>' + escapeHtml(line) + '</span></div>'
-    ).join("") + '</div>' +
-    '<div class="item-tags" style="margin-top:14px;">' + item.tags.map((tag) => '<span class="tag">' + escapeHtml(tag) + '</span>').join("") + '</div>' +
-    '<div class="notice neutral" style="margin-top:14px;">Base communautaire v1.0 — les valeurs chiffrées peuvent varier selon le patch de CloverPit.</div>';
-  openModal("itemModal");
-}
+  const ytUrl = youtubeScopedUrl(query);
 
-function renderCombos() {
-  const host = $("#comboList");
-  if (!host) return;
-  host.innerHTML = COMBOS.map((combo, index) =>
-    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(combo.name) + '</strong> — ' + escapeHtml(combo.text) + '</span></div>'
-  ).join("");
+  host.hidden = false;
+  host.innerHTML =
+    '<div class="hit-meta" style="color:var(--muted);">Résultats CloverPit pour « ' + escapeHtml(query) + ' »</div>' +
+    (rows || '<div class="chat-empty">Aucune vidéo du hub ne correspond mot pour mot. La recherche YouTube ci-dessous reste cadrée sur CloverPit.</div>') +
+    '<div class="home-search-actions">' +
+      '<a class="btn btn-primary btn-sm" href="' + escapeHtml(ytUrl) + '" target="_blank" rel="noopener noreferrer">Chercher sur YouTube (CloverPit · FR/EN)</a>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-ask="' + escapeHtml(query) + '">Demander au chat IA</button>' +
+    '</div>';
 }
 
 /* ============================================================
@@ -2290,22 +2198,22 @@ const CHARMS = [
   { n: "Cat Food", t: "SSS", r: "Commun", c: 4, k: "survie", d: "+2 spins par round.", w: "Plus de spins = plus de patterns, plus de déclenchements, plus de scaling. Aucune condition, aucun drawback : le meilleur achat du jeu." },
   { n: "Stain", t: "SSS", r: "Commun", c: 1, k: "scaling", d: "Au moins 1 pattern de 4+ symboles dans un spin : tous les patterns gagnent leur valeur de base jusqu'à la fin du round.", w: "1 ticket pour un scaling de patterns quasi gratuit et répétable chaque round." },
   { n: "Very Big Mushroom", t: "SSS", r: "Légendaire", c: 3, k: "scaling", d: "15+ patterns dans un spin : double la valeur de tous les symboles jusqu'à la fin de la deadline.", w: "Le multiplicateur le plus large du jeu, et il tient toute la deadline." },
-  { n: "Nuclear Button", t: "SSS", r: "Légendaire", c: 4, k: "mult", d: "Tous les charmes déclenchés par le bouton rouge se déclenchent une fois de plus (-1 emplacement).", w: "Double tous tes effets à bouton rouge : c'est un multiplicateur d'effets, pas un effet." },
+  { n: "Nuclear Button", t: "SS", r: "Légendaire", c: 4, k: "mult", d: "Tous les charmes déclenchés par le bouton rouge se déclenchent une fois de plus (-1 emplacement).", w: "Double tous les effets à bouton rouge — mais il coûte un emplacement et ne vaut que si ton build en a déjà. À prendre quand le moteur est là, pas avant." },
   { n: "Megaphone", t: "SSS", r: "Légendaire", c: 7, k: "eco", d: "Toutes les capacités choisies au téléphone se déclenchent une fois de plus (-1 emplacement).", w: "Tu doubles chaque appel de la run : valeurs, multiplicateurs, espace, restocks." },
-  { n: "D6", t: "SSS", r: "Rare", c: 2, k: "boutique", d: "Restock gratuit de la boutique à la fin de chaque round.", w: "Un restock par round, gratuit, pour toujours : tu vois 4 charmes de plus par round." },
+  { n: "D6", t: "B", r: "Rare", c: 2, k: "boutique", d: "Restock gratuit de la boutique à la fin de chaque round.", w: "Un restock gratuit par round, mais il remplace la boutique : impossible de garder un charme trop cher en réserve, et tu ne choisis pas ce qui revient. Confort réel, jamais un moteur de run — à prendre seulement quand tu as des tickets à perdre." },
   { n: "Eternity", t: "SSS", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 scoré : +1 répétition de pattern jusqu'à la fin du round (cumulable).", w: "Répétition cumulable : chaque 999 multiplie tous les patterns du round. Charme sacré, donc à prendre les yeux fermés." },
 
-  { n: "Tarot Deck", t: "SS", r: "Rare", c: 2, k: "mult", d: "Multiplicateur de symboles +1 par charme déclenché dans un spin ; remis à 0 si rien ne déclenche.", w: "Monte très vite avec n'importe quel build à déclenchements — et tu joues déjà des déclencheurs." },
+  { n: "Tarot Deck", t: "S", r: "Rare", c: 2, k: "mult", d: "Multiplicateur de symboles +1 par charme déclenché dans un spin ; remis à 0 si rien ne déclenche.", w: "Monte très vite sur un build à déclenchements, mais retombe à zéro dès un spin muet : puissant et instable, donc pas un socle." },
   { n: "Pentacle", t: "SS", r: "Peu commun", c: 3, k: "mult", d: "Multiplicateur de symboles +1, +1 de plus à chaque spin avec 5+ patterns.", w: "Croissance permanente sans condition cassante : le socle des builds multiplicateurs." },
-  { n: "Mushrooms", t: "SS", r: "Commun", c: 2, k: "scaling", d: "Pendant chaque spin, tous les symboles gagnent leur valeur de base pour chaque pattern au-delà du 2e (reset en fin de round).", w: "2 tickets pour un scaling de symboles qui repart à chaque round : le meilleur ratio du magasin." },
-  { n: "Car Battery", t: "SS", r: "Commun", c: 2, k: "survie", d: "Sans emplacement : recharge immédiatement toutes les charges de tous les charmes à bouton rouge.", w: "Gratuit en espace, et il rend le bouton rouge jouable à chaque round." },
+  { n: "Mushrooms", t: "SSS", r: "Commun", c: 2, k: "scaling", d: "Pendant chaque spin, tous les symboles gagnent leur valeur de base pour chaque pattern au-delà du 2e (reset en fin de round).", w: "2 tickets pour un scaling de symboles qui repart à chaque round : le meilleur ratio du magasin, dans n'importe quel build." },
+  { n: "Car Battery", t: "SSS", r: "Commun", c: 2, k: "survie", d: "Sans emplacement : recharge immédiatement toutes les charges de tous les charmes à bouton rouge.", w: "Sans emplacement, il rend le bouton rouge jouable à chaque round : gratuit en espace et indispensable dès que tu as un charme à bouton." },
   { n: "Garbage", s: 1, t: "SSS", r: "Chirurgie", c: "2 charmes", k: "scaling", d: "Sans emplacement : tous les symboles gagnent leur valeur de base, définitivement.", w: "Sans emplacement et permanent : c'est un achat de scaling pur que tu peux fabriquer en boucle." },
   { n: "Graded Card", s: 1, t: "SSS", r: "Chirurgie", c: "The Collector + Dark Lotus", k: "mult", d: "Tous les modificateurs qui donnent +2 ou +1 donnent désormais ×2 et ×2.", w: "Transforme chaque petit bonus en multiplicateur : casse littéralement l'échelle des modificateurs." },
   { n: "Trash Can", s: 1, t: "SS", r: "Chirurgie", c: "3 charmes", k: "mult", d: "Sans emplacement : multiplicateur de symboles +1 permanent.", w: "+1 multiplicateur définitif sans consommer d'emplacement : à fabriquer en série." },
   { n: "Dumpster", s: 1, t: "SS", r: "Chirurgie", c: "4 charmes", k: "mult", d: "Sans emplacement : multiplicateur de patterns +1 permanent.", w: "Les multiplicateurs de patterns sont rares : celui-ci est gratuit en place et permanent." },
   { n: "Bullet Train", s: 1, t: "SS", r: "Chirurgie", c: "Steam + Diesel Locomotive", k: "mult", d: "Double les multiplicateurs de patterns et de symboles à chaque round terminé sans gagner un seul coin.", w: "Avec Depression ou un build sans gain volontaire, c'est du ×2 par round, sans limite." },
   { n: "Number 1", t: "SS", r: "Rare", c: 3, k: "mult", d: "Bouton rouge : les patterns à symboles jaunes se déclenchent une fois de plus pour le round.", w: "Avec Nuclear Button et les images de symboles, les patterns jaunes deviennent une machine à sous infinie." },
-  { n: "CloverPet", t: "SS", r: "Rare", c: 1, k: "mult", d: "Multiplicateur de symboles +1 par 5 tickets possédés.", w: "1 ticket, et tes tickets ne servent qu'à ça : un multiplicateur qui monte tout seul." },
+  { n: "CloverPet", t: "S", r: "Rare", c: 1, k: "mult", d: "Multiplicateur de symboles +1 par 5 tickets possédés.", w: "Multiplicateur lié à ta trésorerie : excellent quand tu thésaurises, nul quand tu dépenses tout. Fort, mais conditionnel." },
   { n: "Consolation Prize", t: "SS", r: "Commun", c: 2, k: "scaling", d: "Déclenchement aléatoire 25 %, uniquement si le spin ne score aucun pattern : tous les symboles gagnent leur valeur de base, en permanence.", w: "Les spins ratés deviennent ton moteur de scaling permanent. Aucun downside réel." },
   { n: "Midas Touch", t: "SS", r: "Rare", c: 3, k: "scaling", d: "Bouton rouge : pendant le round, tous les symboles scorés gagnent leur valeur de base, définitivement.", w: "Chaque activation est un investissement permanent, et Nuclear Button le rejoue." },
   { n: "Weird Clock", t: "SS", r: "Légendaire", c: 5, k: "survie", d: "Bouton rouge : +1 round pour la deadline (défaussé après 5 déclenchements dans une deadline).", w: "Des rounds en plus, c'est du temps de scaling pur ; combote avec tout charme de charge." },
@@ -2314,12 +2222,12 @@ const CHARMS = [
   { n: "Raging Capitalist", t: "SS", r: "Rare", c: 3, k: "eco", d: "+5 % de chance d'appliquer le modificateur Ticket à n'importe quel symbole, +1 % par charme acheté (max 25 %).", w: "Les tickets achètent tout le reste : cette pompe tourne toute la run et s'auto-améliore." },
   { n: "Eye of God", t: "SS", r: "Sacré", c: 0, k: "sacre", d: "Chaque pattern « Eye » scoré : regagne tous les coins gagnés via les 999 de la run.", w: "Effet rétroactif énorme en fin de run : un seul Eye paie des deadlines entières." },
 
-  { n: "Hamsa", t: "S", r: "Peu commun", c: 2, k: "mult", d: "Les patterns se déclenchent une fois de plus au premier spin de chaque round.", w: "Un pattern en plus par round, sans condition, pour 2 tickets." },
+  { n: "Hamsa", t: "B", r: "Peu commun", c: 2, k: "mult", d: "Les patterns se déclenchent une fois de plus au premier spin de chaque round.", w: "Un pattern bonus au premier spin de chaque round : 2 tickets pour un petit coup de pouce, sans aucun scaling." },
   { n: "Number 2", t: "S", r: "Rare", c: 3, k: "mult", d: "Bouton rouge : les patterns à symboles non-jaunes se déclenchent une fois de plus pour le round.", w: "Le miroir de Number 1 : à choisir selon les symboles que tu joues." },
   { n: "Dung Beetle", t: "S", r: "Légendaire", c: 5, k: "scaling", d: "Chaque charme défaussé : tous les symboles gagnent leur valeur de base, en permanence.", w: "Si tu défausses beaucoup (D6, Fidelity Card), c'est du scaling permanent quasi gratuit." },
   { n: "Fidelity Card", t: "S", r: "Peu commun", c: 2, k: "boutique", d: "Les charmes coûtent 1 ticket de moins à la boutique.", w: "Sur 20 achats, c'est 20 tickets : le meilleur investissement du magasin." },
   { n: "Greedy King", t: "S", r: "Rare", c: 3, k: "scaling", d: "+3 % de chance d'appliquer le modificateur Doré, +2 % par round sauté en terminant une deadline (max 25 %).", w: "Le Doré monte les symboles en permanence : c'est du scaling qui ne s'arrête jamais." },
-  { n: "Lost Briefcase", t: "S", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : gagne immédiatement 30 % du montant de la dette.", w: "30 % de la dette pour 2 tickets et zéro emplacement : la meilleure assurance anti-échec." },
+  { n: "Lost Briefcase", t: "B", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : gagne immédiatement 30 % du montant de la dette.", w: "30 % de la dette pour 2 tickets et zéro emplacement : une assurance ponctuelle, pas un moteur — elle retarde l'échéance sans faire grandir la machine." },
   { n: "Ankh", t: "S", r: "Rare", c: 2, k: "survie", d: "Quand tu vas mourir : +2 rounds, puis le charme est défaussé.", w: "Deux rounds de rattrapage : c'est souvent la run sauvée in extremis." },
   { n: "Music Tape", t: "S", r: "Légendaire", c: 5, k: "survie", d: "Sans emplacement : +1 round immédiat pour la deadline.", w: "Un round gratuit sans consommer d'emplacement." },
   { n: "Property Certificate", t: "S", r: "Peu commun", c: 2, k: "boutique", d: "+2 emplacements de charmes.", w: "Deux emplacements = deux moteurs de build en plus ; indispensable dès le milieu de run." },
@@ -2327,7 +2235,7 @@ const CHARMS = [
   { n: "Beach Hotel", s: 1, t: "S", r: "Chirurgie", c: "Property Certificate + Sardines", k: "boutique", d: "+3 emplacements de charmes.", w: "Le plus gros gain d'espace du jeu, et Sardines est un charme poubelle à sacrifier." },
   { n: "Cigarettes", t: "S", r: "Commun", c: 1, k: "scaling", d: "Sans emplacement : tous les symboles gagnent leur valeur de base, définitivement, puis restock (prix +1 par achat jusqu'à la fin de la deadline).", w: "Scaling permanent sans emplacement : achète-le en boucle tant que le prix reste bas." },
   { n: "Vine's Soup", t: "S", r: "Rare", c: 3, k: "scaling", d: "5+ patterns dans un spin : double la valeur de tous les symboles jusqu'à la fin du round.", w: "Un ×2 sur tous les symboles dès 5 patterns : atteignable très tôt." },
-  { n: "Horseshoe", t: "S", r: "Commun", c: 3, k: "chance", d: "Les charmes à déclenchement aléatoire s'activent 2× plus souvent.", w: "Double la fréquence de tous tes charmes aléatoires : un multiplicateur d'effets à 3 tickets." },
+  { n: "Horseshoe", t: "SS", r: "Commun", c: 3, k: "chance", d: "Les charmes à déclenchement aléatoire s'activent 2× plus souvent.", w: "Double la fréquence de tous tes charmes aléatoires : un multiplicateur d'effets à 3 tickets, qui scale avec chaque pièce de chance ajoutée." },
   { n: "Sacred Heart", t: "S", r: "Sacré", c: 0, k: "survie", d: "50 % de chance que le bouton rouge ne consomme pas de charge.", w: "Double virtuellement toutes tes activations à bouton rouge, pour zéro emplacement." },
   { n: "Halo", t: "S", r: "Sacré", c: 0, k: "mult", d: "Un seul pattern dans le spin : tous les symboles adjacents deviennent ceux de ce pattern.", w: "Transforme les spins faibles en patterns massifs : un second déclencheur gratuit." },
   { n: "Glorious Trumpet", s: 1, t: "S", r: "Chirurgie", c: "Horseshoe + Nuclear Button + Sacred Heart", k: "mult", d: "Comme Nuclear Button, plus 30 % de chance de déclencher une fois de plus à chaque activation du bouton rouge.", w: "Le bouton rouge devient une boucle : chaque activation peut en relancer une." },
@@ -2336,10 +2244,10 @@ const CHARMS = [
   { n: "Swole Cat", t: "S", r: "Légendaire", c: 3, k: "eco", d: "15+ patterns dans un spin : gagne 4× ton intérêt.", w: "Avec un build à intérêts et 15+ patterns, ça paie des deadlines entières." },
 
   { n: "Rotated Hamsa", t: "A", r: "Commun", c: 3, k: "chance", d: "+7 Luck au dernier spin du round.", w: "Sept symboles forcés sur le spin qui compte : simple, fiable, pas cher." },
-  { n: "Clover Voucher", t: "A", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : +4 tickets immédiats.", w: "Deux tickets pour quatre : achète-le à chaque apparition, sans coût d'emplacement." },
-  { n: "CloverPot", t: "A", r: "Peu commun", c: 2, k: "eco", d: "En fin de deadline : +1 ticket par tranche de X tickets possédés, X = numéro de la deadline.", w: "Revenu passif de tickets qui scale avec la run : finance tes restocks." },
+  { n: "Clover Voucher", t: "SS", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : +4 tickets immédiats.", w: "Deux tickets pour quatre, zéro emplacement : un pic d'économie immédiat, à prendre à chaque apparition." },
+  { n: "CloverPot", t: "SS", r: "Peu commun", c: 2, k: "eco", d: "En fin de deadline : +1 ticket par tranche de X tickets possédés, X = numéro de la deadline.", w: "Revenu passif de tickets qui scale avec la run : c'est la pompe qui finance tes restocks sur les deadlines tardives." },
   { n: "Crowbar", t: "A", r: "Peu commun", c: 2, k: "boutique", d: "Sans emplacement : +3 restocks gratuits.", w: "Trois restocks immédiats pour trouver la pièce du build, sans emplacement." },
-  { n: "Fake Coin", t: "A", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 10 % : +1 spin et +4 Luck pour ce spin.", w: "1 ticket pour des spins et de la Luck en boucle ; le socle des builds de chance." },
+  { n: "Fake Coin", t: "SSS", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 10 % : +1 spin et +4 Luck pour ce spin.", w: "1 ticket pour un spin bonus et de la Luck en boucle : le socle de tous les builds de chance, et il paie dès le premier round." },
   { n: "Lost Wallet", t: "A", r: "Commun", c: 1, k: "mult", d: "Multiplicateur de patterns +1 par 15 tickets possédés.", w: "Les multiplicateurs de patterns sont rares : celui-ci monte avec ton stock de tickets." },
   { n: "Hourglass", t: "A", r: "Rare", c: 3, k: "mult", d: "+1 alternativement au multiplicateur de symboles et de patterns à la fin de chaque deadline (-1 emplacement).", w: "Deux multiplicateurs qui montent tout seuls, à condition avoir la place." },
   { n: "Fruit Basket", t: "A", r: "Rare", c: 4, k: "mult", d: "Les patterns à fruits se déclenchent une fois de plus (défaussé après 10 rounds).", w: "Avec Lemon/Cherry Picture et les As, c'est un multiplicateur de déclenchements stable." },
@@ -2353,7 +2261,7 @@ const CHARMS = [
   { n: "Ophanim Wheels", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : le spin suivant offre un jackpot (cumulable).", w: "Des jackpots empilés à volonté : la version la plus directe du gain massif." },
   { n: "Holy Spirit", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : applique un trait aléatoire à tous les charmes de la table.", w: "Des traits en masse sur tout le plateau, gratuitement." },
   { n: "Evil Deal", t: "A", r: "Rare", c: 50, k: "eco", d: "Double les chances de 666, mais aussi les multiplicateurs, ton intérêt et les tickets gagnés ; +2 restocks gratuits par deadline.", w: "Un doublement global, à condition de survivre aux 666 et de réunir 50 tickets." },
-  { n: "Golden Seven", t: "A", r: "Commun", c: 1, k: "scaling", d: "+30 % de chance que les Sevens soient dorés.", w: "Le Doré monte les symboles en permanence ; sur le symbole le plus cher, c'est du ×7." },
+  { n: "Golden Seven", t: "B", r: "Commun", c: 1, k: "scaling", d: "+30 % de chance que les Sevens soient dorés.", w: "Le Doré sur le Seven monte très haut, mais 30 % de chance et un symbole rare : trop conditionnel pour l'A." },
   { n: "Ace of Hearts", t: "A", r: "Commun", c: 3, k: "scaling", d: "3+ patterns dans un spin : les fruits gagnent leur valeur de base, en permanence.", w: "Scaling permanent gratuit pour un archétype fruits, sinon un peu lent." },
   { n: "Ace of Clubs", t: "A", r: "Commun", c: 3, k: "scaling", d: "Trèfles et cloches gagnent leur valeur de base par tranche de 3 tickets dépensés, en permanence.", w: "Tu dépenses de toute façon : le scaling vient avec les achats." },
   { n: "Ace of Diamonds", t: "A", r: "Commun", c: 3, k: "scaling", d: "Pattern de 4+ symboles : diamants et trésors gagnent leur valeur de base, en permanence.", w: "Très fort avec Stain, qui pousse déjà les patterns à 4+ symboles." },
@@ -2366,13 +2274,13 @@ const CHARMS = [
   { n: "Sin", s: 1, t: "A", r: "Chirurgie", c: "Corpse (Jambe droite) + Evil Deal", k: "eco", d: "Fin de round : double coins et tickets ; fin de deadline : remet les deux à zéro.", w: "Doublement massif, à condition de tout dépenser avant la fin de la deadline." },
   { n: "Lust", s: 1, t: "A", r: "Chirurgie", c: "Lover 1 + Lover 2", k: "sacre", d: "999 garanti au dernier spin des 2 premiers rounds de chaque deadline ; +30 % de Revanche sur tout le dernier round.", w: "Deux 999 garantis par deadline : la porte d'entrée des charmes sacrés." },
 
-  { n: "Lucky Cat", t: "B", r: "Commun", c: 1, k: "eco", d: "3+ patterns dans un spin : gagne un montant égal à ton intérêt.", w: "1 ticket, revenu régulier en build intérêts, mais faible sans intérêt monté." },
+  { n: "Lucky Cat", t: "SS", r: "Commun", c: 1, k: "eco", d: "3+ patterns dans un spin : gagne un montant égal à ton intérêt.", w: "3+ patterns dans un spin = un montant égal à ton intérêt : 1 ticket qui devient une pompe à revenus dès que ta banque monte. Faible au tour 2, décisif ensuite." },
   { n: "Chonky Cat", t: "B", r: "Peu commun", c: 2, k: "eco", d: "7+ patterns dans un spin : gagne 2× ton intérêt.", w: "Le palier intermédiaire des chats : bon avec un plateau déjà chargé." },
-  { n: "Red Shiny Rock", t: "B", r: "Commun", c: 1, k: "chance", d: "Bouton rouge : +4 Luck au spin suivant (1 charge, se recharge à chaque round).", w: "De la Luck ciblée et pas chère, à réserver au spin qui compte." },
+  { n: "Red Shiny Rock", t: "C", r: "Commun", c: 1, k: "chance", d: "Bouton rouge : +4 Luck au spin suivant (1 charge, se recharge à chaque round).", w: "De la Luck ciblée et pas chère, mais une seule charge par round : à garder pour le spin qui compte, inutile autrement." },
   { n: "Dear Diary", t: "B", r: "Commun", c: 2, k: "boutique", d: "+1 option au téléphone.", w: "Une option de plus à chaque appel : plus de choix, donc de meilleures lignes." },
   { n: "Super Capacitor", t: "B", r: "Peu commun", c: 4, k: "survie", d: "Après chaque spin, chaque charme à charge pleine recharge 1 charge d'un autre charme à bouton rouge.", w: "Un moteur de charges correct, mais il demande déjà un plateau de boutons rouges remplis." },
   { n: "Dynamo", t: "B", r: "Commun", c: 2, k: "survie", d: "Déclenchement aléatoire 40 % : en fin de round, chance de rendre 1 charge à tous les charmes à bouton rouge.", w: "Bon soutien de charge pour 2 tickets, mais aléatoire." },
-  { n: "Toy Train", t: "B", r: "Commun", c: 1, k: "chance", d: "+5 Luck au spin suivant si les 2 derniers n'ont rien donné, +2 Luck par activation enchaînée après la première.", w: "1 ticket pour du rattrapage de série creuse : simple et sans risque." },
+  { n: "Toy Train", t: "A", r: "Commun", c: 1, k: "chance", d: "+5 Luck au spin suivant si les 2 derniers n'ont rien donné, +2 Luck par activation enchaînée après la première.", w: "5 Luck après deux spins muets, puis du cumul : 1 ticket pour lisser la variance, très efficace avant les deadlines serrées." },
   { n: "Ancient Coin", t: "B", r: "Commun", c: 1, k: "chance", d: "Bouton rouge : après le spin suivant, +1 spin avec +7 Luck (15 % de défausse après le 3e usage par round).", w: "Un spin et de la Luck pour 1 ticket : bon appoint de bouton rouge." },
   { n: "Potato Battery", t: "B", r: "Rare", c: 1, k: "survie", d: "Quand 2 spins d'affilée ne rapportent rien : recharge 1 charge à tous les charmes à bouton rouge.", w: "1 ticket, mais il dépend des mauvaises séries : bon en soutien, jamais moteur." },
   { n: "Electricity Meter", t: "B", r: "Légendaire", c: 4, k: "survie", d: "À chaque restock de la boutique : recharge 1 charge d'un charme à bouton rouge aléatoire équipé.", w: "Avec D6 ou beaucoup de restocks, l'énergie des boutons rouges devient permanente." },
@@ -2386,18 +2294,18 @@ const CHARMS = [
   { n: "Channeler of Fortune", t: "B", r: "Peu commun", c: 3, k: "chance", d: "+7 Luck quand 5 charmes se déclenchent dans un round.", w: "De la Luck consistante, à condition d'avoir un plateau très déclencheur." },
   { n: "Necklace", t: "B", r: "Rare", c: 1, k: "mult", d: "Un seul pattern diamants/trésors : il se déclenche 2 fois de plus, le dernier déclenchement paie double.", w: "Spécialisé mais violent sur un build diamants/trésors." },
   { n: "CloverBell", t: "B", r: "Rare", c: 1, k: "boutique", d: "Trèfles et cloches dans le même spin : +3 restocks gratuits.", w: "Des restocks gratuits en continu sur un plateau clover/bell." },
-  { n: "Red Pepper", t: "B", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 20 % : +5 Luck ce spin (défaussé après 12 activations).", w: "1 ticket pour de la Luck fréquente : le meilleur rapport des poivrons." },
-  { n: "Green Pepper", t: "B", r: "Commun", c: 2, k: "chance", d: "Déclenchement aléatoire 15 % : +7 Luck ce spin (défaussé après 9 activations).", w: "Plus de Luck que le rouge, moins souvent : très bon avec Horseshoe." },
+  { n: "Red Pepper", t: "A", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 20 % : +5 Luck ce spin (défaussé après 12 activations).", w: "20 % de chance de +5 Luck, douze fois : le meilleur rapport Luck/ticket du magasin." },
+  { n: "Green Pepper", t: "A", r: "Commun", c: 2, k: "chance", d: "Déclenchement aléatoire 15 % : +7 Luck ce spin (défaussé après 9 activations).", w: "15 % de chance de +7 Luck : couplé à Horseshoe, ça devient une vraie pompe à Luck." },
   { n: "Bell Pepper", t: "B", r: "Rare", c: 3, k: "chance", d: "Déclenchement aléatoire 10 % : +2 Luck par restock effectué dans la deadline.", w: "Avec beaucoup de restocks gratuits, la Luck grimpe très haut." },
   { n: "Necronomicon", t: "B", r: "Peu commun", c: 3, k: "mult", d: "Multiplicateur de patterns +2, +3 % de chance de voir un 666.", w: "+2 de multiplicateur de patterns direct, pour 3 tickets." },
-  { n: "Holy Bible", t: "B", r: "Commun", c: 1, k: "survie", d: "Transforme un 666 en symboles normaux (50 % de défausse).", w: "1 ticket pour ne plus jamais perdre une deadline sur un 666." },
+  { n: "Holy Bible", t: "C", r: "Commun", c: 1, k: "survie", d: "Transforme un 666 en symboles normaux (50 % de défausse).", w: "1 ticket pour annuler les 666, mais seulement une fois sur deux : un pansement contre la malchance, pas une stratégie." },
   { n: "Baphomet", t: "B", r: "Légendaire", c: 3, k: "scaling", d: "Chaque 666 : double la valeur des patterns « Above » et « Below », en permanence.", w: "Scaling permanent sur deux patterns, mais dépend des 666." },
   { n: "Cross", t: "B", r: "Légendaire", c: 4, k: "survie", d: "Bouton rouge : retourne la croix ; passif +0 qui monte de 1, face cachée +3 % de 666.", w: "Un multiplicateur lent, mais qui ne coûte rien à faire tourner." },
   { n: "Rosary", t: "B", r: "Commun", c: 1, k: "survie", d: "Déclenchement aléatoire 35 % : annule un 666.", w: "Assurance anti-666 à 1 ticket, moins fiable que la Bible." },
   { n: "Crystal Skull", t: "B", r: "Peu commun", c: 2, k: "scaling", d: "Chaque 666 : triple la valeur des diamants, trésors et sept jusqu'à la fin du round.", w: "Un ×3 sur les symboles chers à chaque 666 : très violent sur un bon plateau." },
   { n: "Ritual Bell", t: "B", r: "Commun", c: 1, k: "boutique", d: "Chaque 666 : +3 restocks gratuits.", w: "Des restocks gratuits en pagaille si tu laisses passer les 666." },
-  { n: "Diamond Picture", t: "B", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les diamants apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Cible le symbole à forte valeur : très bon avec les modificateurs Doré." },
-  { n: "Treasure Picture", t: "B", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les trésors apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Même logique que Diamond Picture, sur les trésors." },
+  { n: "Diamond Picture", t: "A", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les diamants apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Cible le symbole à forte valeur : très bon avec les modificateurs Doré, moyen sans eux." },
+  { n: "Treasure Picture", t: "A", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les trésors apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Même logique que Diamond Picture, sur un symbole à haute valeur : le forcer paie si tu as déjà du Doré." },
   { n: "Seven Picture", t: "B", r: "Rare", c: 4, k: "chance", d: "Bouton rouge : les sept apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Le symbole le plus rare et le plus cher : le forcer est très rentable." },
   { n: "Clicker", t: "B", r: "Peu commun", c: 3, k: "mult", d: "+15 % de chance que les fruits aient le modificateur Répétition.", w: "La Répétition relance les patterns : brique solide d'un build fruits." },
   { n: "Crystal Sphere", t: "B", r: "Peu commun", c: 3, k: "mult", d: "+12 % de chance que les fruits aient le modificateur Chaîne.", w: "La Chaîne monte la valeur du pattern en permanence : bon investissement long terme." },
@@ -2427,7 +2335,7 @@ const CHARMS = [
   { n: "Exotic Matter", s: 1, t: "B", r: "Chirurgie", c: "Electricity Meter + Potato Battery + Super Capacitor + Dynamo", k: "survie", d: "Les charmes à bouton rouge sont rechargés à bloc avant chaque spin, mais la dette double à chaque activation du bouton.", w: "Un bouton rouge illimité, au prix d'une dette qui explose : risqué." },
 
   { n: "One Trick Pony", t: "C", r: "Rare", c: 2, k: "survie", d: "Offre 1 jackpot au round suivant, puis se défausse.", w: "Un seul jackpot pour 2 tickets et un emplacement : trop peu." },
-  { n: "Grandma's Purse", t: "C", r: "Commun", c: 2, k: "eco", d: "Intérêt +15 %, -3 % par round, défaussé quand le bonus tombe à 0.", w: "Bon burst d'intérêt au tout début, puis il s'éteint de lui-même." },
+  { n: "Grandma's Purse", t: "B", r: "Commun", c: 2, k: "eco", d: "Intérêt +15 %, -3 % par round, défaussé quand le bonus tombe à 0.", w: "Intérêt +15 % qui s'éteint de 3 % par round : un burst de tout début de run, à remplacer avant qu'il ne tombe à zéro." },
   { n: "Pain Killers", t: "C", r: "Rare", c: 3, k: "mult", d: "Si un seul pattern apparaît : ses symboles deviennent le symbole le plus précieux.", w: "Dépend d'un spin raté pour produire son effet." },
   { n: "Nose", t: "D", r: "Peu commun", c: 3, k: "chance", d: "Après 3 spins sans pattern 5+, le suivant force « Above » ou « Below ».", w: "Trop conditionnel pour 3 tickets." },
   { n: "Eye Jar", t: "C", r: "Rare", c: 2, k: "chance", d: "Après 3 spins avec diamants, trésors ou sept : le suivant offre le pattern « Eye ».", w: "Un pattern garanti toutes les 3 spins, mais uniquement sur ces symboles." },
@@ -2448,16 +2356,16 @@ const CHARMS = [
   { n: "Magical Tomato", t: "C", r: "Rare", c: 3, k: "mult", d: "Chaque 666 : les patterns à fruits se déclenchent une fois de plus jusqu'à la fin du round.", w: "Bon sur fruits + 666, sinon inerte." },
   { n: "Chastity Belt", t: "C", r: "Rare", c: 3, k: "mult", d: "Multiplicateur de patterns +1 par appel rouge auquel tu n'as pas répondu.", w: "Il faut refuser les appels rouges toute la run : build très particulier." },
   { n: "Photo Book", t: "C", r: "Commun", c: 1, k: "boutique", d: "Sans emplacement : restock la boutique avec des images de symboles.", w: "Un reroll ciblé gratis, mais les images sont rarement le cœur du build." },
-  { n: "Lemon Picture", t: "C", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les citrons apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Le citron est le symbole le moins cher : forcer son apparition n'aide pas." },
-  { n: "Cherry Picture", t: "C", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les cerises apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Même problème que le citron." },
-  { n: "Clover Picture", t: "C", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les trèfles apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Correct sur un build clover, faible partout ailleurs." },
-  { n: "Bell Picture", t: "C", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les cloches apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Correct sur un build cloches, faible partout ailleurs." },
+  { n: "Lemon Picture", t: "A", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les citrons apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Force l'apparition du symbole le moins cher : peu de valeur brute, mais un symbole de plus pour tenir les patterns de 4+." },
+  { n: "Cherry Picture", t: "A", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les cerises apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Même logique que le citron : un symbole fréquent de plus, utile pour atteindre les patterns plutôt que pour scorer." },
+  { n: "Clover Picture", t: "A", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les trèfles apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Le trèfle est le symbole de scaling de base : forcer son apparition alimente directement ton moteur clover." },
+  { n: "Bell Picture", t: "A", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les cloches apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Forcer les cloches transforme un build cloche moyen en machine à patterns réguliers." },
   { n: "AA Batteries", t: "C", r: "Rare", c: 3, k: "mult", d: "+6 % de chance que les fruits aient le modificateur Batterie.", w: "La Batterie redonne des charges : effet de soutien marginal." },
   { n: "Electrician", t: "C", r: "Rare", c: 3, k: "mult", d: "+5 % de modificateur Batterie, -1 % par round (défaussé à 0 %).", w: "Un bonus qui s'éteint, et faible en plus." },
-  { n: "Golden Lemon", t: "C", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les citrons soient dorés.", w: "Le Doré sur le symbole le moins cher : mauvais rendement." },
-  { n: "Golden Cherry", t: "C", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les cerises soient dorées.", w: "Idem, sur les cerises." },
-  { n: "Golden Clover", t: "C", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les trèfles soient dorés.", w: "Correct si tu joues clover, sinon moyen." },
-  { n: "Golden Bell", t: "C", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les cloches soient dorées.", w: "Correct si tu joues cloches, sinon moyen." },
+  { n: "Golden Lemon", t: "B", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les citrons soient dorés.", w: "20 % de Doré sur le symbole le moins cher : du scaling permanent, mais avec un plafond très bas." },
+  { n: "Golden Cherry", t: "B", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les cerises soient dorées.", w: "20 % de Doré sur les cerises : permanent et sûr, mais le rendement reste faible." },
+  { n: "Golden Clover", t: "B", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les trèfles soient dorés.", w: "Le Doré est du scaling définitif : bon sur un build clover, moyen partout ailleurs." },
+  { n: "Golden Bell", t: "B", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les cloches soient dorées.", w: "Doré sur les cloches : correct si tu joues cloche, sinon un emplacement peu rentable." },
   { n: "Bricks", t: "C", r: "Commun", c: 1, k: "eco", d: "+20 % de chance que les citrons aient le modificateur Jeton.", w: "Le Jeton paie ton intérêt : bon uniquement en build intérêts." },
   { n: "Wood", t: "C", r: "Commun", c: 1, k: "eco", d: "+20 % de chance que les cerises aient le modificateur Jeton.", w: "Même chose sur les cerises." },
   { n: "Sheep", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+15 % de chance que les trèfles aient le modificateur Jeton.", w: "Intérêt uniquement : faible sans build intérêts." },
@@ -2532,7 +2440,6 @@ function renderTierList() {
           ? rows.map((charm) =>
               '<button class="tier-charm" type="button" data-charm="' + escapeHtml(charm.n) + '" title="' + escapeHtml(charm.d) + '">' +
                 '<span class="dot"></span>' + escapeHtml(charm.n) +
-                (charm.c !== undefined && charm.c !== "" && !charm.s ? ' <span class="tc">' + escapeHtml(String(charm.c)) + '◆</span>' : '') +
               '</button>'
             ).join("")
           : '<span class="tier-empty">Aucun charme de ce palier dans ce filtre.</span>') +
@@ -2570,7 +2477,7 @@ function renderTierLegend() {
   host.innerHTML = TIER_META.map((meta) =>
     '<div class="combo-row"><span class="rank">' + meta.key + '</span><span>' + escapeHtml(meta.desc) + '</span></div>'
   ).join("") +
-    '<div class="combo-row"><span class="rank">i</span><span><strong>Notes de méthode</strong> — classement pensé pour des runs de dette standard (survie puis scaling), pas pour du speedrun ni pour le 100 % collection. Cinq charmes non implémentés dans le jeu (All In, Steps Counter, Wolf, l\'ancien Garbage et l\'ancien Black Pepper) ne sont donc pas classés ici.</span></div>';
+    '<div class="combo-row"><span class="rank">i</span><span><strong>Notes de méthode</strong> — classement refondu pour des runs de dette standard (survie puis scaling), croisé avec le consensus des guides avancés et des tier lists vidéo spécialisées CloverPit (Pro Game Guides, Power Up Gaming, Game Rant, Roonby, Destructoid) : les effets, raretés et coûts viennent du wiki, le rang reste une appréciation de build. Le <strong>D6</strong> est volontairement hors du sommet : son restock gratuit remplace la boutique et t\'empêche de garder un charme trop cher pour plus tard. Les prix ne sont plus affichés dans la liste — ils restent dans la fiche de chaque charme. Cinq charmes non implémentés dans le jeu (All In, Steps Counter, Wolf, l\'ancien Garbage et l\'ancien Black Pepper) ne sont pas classés ici.</span></div>';
 }
 
 /* ============================================================
@@ -2618,265 +2525,6 @@ function idbDelete(key) {
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => resolve(false);
   })).catch(() => false);
-}
-
-/* ============================================================
-   6. CALCULATEUR DE PROBABILITÉS (analytique + Monte-Carlo)
-   ============================================================ */
-const calcMemory = { buckets: null, labels: null };
-
-function calcAlignProbability(reels, symbols, copies, paylines) {
-  const perReel = clamp(copies, 0, symbols) / symbols;
-  const singleLine = Math.pow(perReel, reels);
-  return clamp(singleLine * paylines, 0, 1);
-}
-
-function monteCarloRun(config) {
-  const runs = 6000;
-  const { pAlign, payout, cost, bankroll, debt, spins } = config;
-  let successes = 0;
-  let spinsTotal = 0;
-  const finals = [];
-
-  for (let run = 0; run < runs; run++) {
-    let cash = bankroll;
-    let used = 0;
-    let won = false;
-    while (used < spins) {
-      if (cash < cost) break;
-      cash -= cost;
-      used += 1;
-      if (Math.random() < pAlign) cash += payout;
-      if (cash >= debt) { won = true; break; }
-    }
-    if (won) successes += 1;
-    spinsTotal += used;
-    finals.push(cash);
-  }
-
-  const maxBucket = Math.max(debt * 1.6, 1);
-  const bucketCount = 10;
-  const buckets = new Array(bucketCount).fill(0);
-  finals.forEach((cash) => {
-    const ratio = clamp(cash / maxBucket, 0, 0.9999);
-    buckets[Math.floor(ratio * bucketCount)] += 1;
-  });
-  const labels = [];
-  for (let i = 0; i < bucketCount; i++) {
-    labels.push(fmtInt((maxBucket / bucketCount) * i));
-  }
-
-  return {
-    successRate: successes / runs,
-    avgSpins: spinsTotal / runs,
-    buckets: buckets,
-    labels: labels,
-    runs: runs
-  };
-}
-
-function runCalculator() {
-  const reels = toInt("calcReels", 3, 1, 6);
-  const paylines = toInt("calcPaylines", 3, 1, 20);
-  const symbols = toInt("calcSymbolsPerReel", 7, 2, 30);
-  const copies = clamp(toInt("calcTargetCopies", 1, 1, 20), 1, symbols);
-  const cost = Math.max(0.01, toNumber("calcSpinCost", 5));
-  const payout = Math.max(0, toNumber("calcPayout", 900));
-  const bankroll = Math.max(0, toNumber("calcBankroll", 50));
-  const debt = Math.max(1, toNumber("calcDebt", 150));
-  const spins = toInt("calcSpins", 30, 1, 500);
-
-  const pAlign = calcAlignProbability(reels, symbols, copies, paylines);
-  const pAtLeastOne = 1 - Math.pow(1 - pAlign, spins);
-  const ev = pAlign * payout - cost;
-  const rtp = cost > 0 ? (pAlign * payout) / cost : 0;
-
-  const sim = monteCarloRun({ pAlign, payout, cost, bankroll, debt, spins });
-
-  const stats = [
-    { k: "Alignement / spin", v: fmtPct(pAlign, 2) },
-    { k: "Au moins 1 sur " + spins, v: fmtPct(pAtLeastOne, 1) },
-    { k: "Espérance / spin", v: (ev >= 0 ? "+" : "") + fmtNum(ev) + " <small>u</small>" },
-    { k: "RTP modélisé", v: fmtPct(rtp, 1) },
-    { k: "Atteindre la dette", v: fmtPct(sim.successRate, 1) },
-    { k: "Spins moyens", v: fmtInt(sim.avgSpins) + " <small>/ " + spins + "</small>" }
-  ];
-  $("#calcStats").innerHTML = stats.map((stat) =>
-    '<div class="stat"><div class="k">' + escapeHtml(stat.k) + '</div><div class="v">' + stat.v + '</div></div>'
-  ).join("");
-
-  $("#calcSimNote").textContent = sim.runs.toLocaleString("fr-FR") + " runs simulées · Monte-Carlo seedé par Math.random()";
-
-  const advice = [];
-  if (pAlign <= 0) {
-    advice.push({ t: "Config invalide", d: "Aucune chance d'alignement : vérifie les occurrences du symbole et le nombre de rouleaux." });
-  } else if (sim.successRate >= 0.7) {
-    advice.push({ t: "Cotes favorables", d: "Plus de 70 % de runs atteignent la dette. Tu peux investir une partie du surplus dans du scaling à long terme." });
-  } else if (sim.successRate >= 0.4) {
-    advice.push({ t: "Zone de risque", d: "Entre 40 % et 70 % de réussite : garde des jetons de reroll pour les derniers spins, ou augmente la trésorerie avant la deadline." });
-  } else {
-    advice.push({ t: "Cotes défavorables", d: "Moins de 40 % de réussite : réduis la mise, augmente le gain par alignement (multiplicateur/pattern) ou change de symbole cible." });
-  }
-  if (ev < 0) {
-    advice.push({ t: "Espérance négative", d: "Chaque spin coûte en moyenne " + fmtNum(Math.abs(ev)) + " unités. La rentabilité doit venir d'un modificateur (pattern multi-scoré, valeur de symbole), pas du volume de spins." });
-  } else {
-    advice.push({ t: "Espérance positive", d: "Gain moyen de " + fmtNum(ev) + " unités par spin : le volume de spins travaille pour toi, à condition de pouvoir encaisser la variance." });
-  }
-  const minBankroll = Math.max(0, debt * 0.35);
-  advice.push({
-    t: "Trésorerie minimale",
-    d: "Pour lisser la variance sur " + spins + " spins, viser au moins " + fmtInt(minBankroll) + " unités de réserve (soit ~35 % de la dette)."
-  });
-
-  $("#calcAdvice").innerHTML = advice.map((item, index) =>
-    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(item.t) + '</strong> — ' + escapeHtml(item.d) + '</span></div>'
-  ).join("");
-
-  calcMemory.buckets = sim.buckets;
-  calcMemory.labels = sim.labels;
-  drawHistogram(sim.buckets, sim.labels);
-  return sim;
-}
-
-function drawHistogram(buckets, labels) {
-  const canvas = $("#calcHisto");
-  if (!canvas || !buckets) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(260, canvas.clientWidth || 640);
-  const cssH = 180;
-  canvas.width = Math.round(cssW * dpr);
-  canvas.height = Math.round(cssH * dpr);
-  canvas.style.height = cssH + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cssW, cssH);
-
-  const padL = 6;
-  const padR = 6;
-  const padT = 10;
-  const padB = 22;
-  const plotW = cssW - padL - padR;
-  const plotH = cssH - padT - padB;
-  const max = Math.max.apply(null, buckets.concat([1]));
-  const slot = plotW / buckets.length;
-  const barW = Math.max(4, slot * 0.66);
-
-  ctx.strokeStyle = "#2E2E38";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(padL, padT + plotH + 0.5);
-  ctx.lineTo(padL + plotW, padT + plotH + 0.5);
-  ctx.stroke();
-
-  buckets.forEach((value, index) => {
-    const ratio = value / max;
-    const h = Math.max(2, ratio * plotH);
-    const x = padL + slot * index + (slot - barW) / 2;
-    const y = padT + plotH - h;
-    const grad = ctx.createLinearGradient(0, y, 0, padT + plotH);
-    grad.addColorStop(0, "#FF2A36");
-    grad.addColorStop(1, "#7A050B");
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, y, barW, h);
-  });
-
-  ctx.fillStyle = "#6f6f7e";
-  ctx.font = "10px ui-monospace, Menlo, monospace";
-  ctx.textAlign = "center";
-  labels.forEach((label, index) => {
-    if (index % 2 !== 0 && labels.length > 6) return;
-    ctx.fillText(label, padL + slot * index + slot / 2, cssH - 6);
-  });
-}
-
-/* ============================================================
-   7. SIMULATEUR DE RUN / DETTE
-   ============================================================ */
-function runSimulator() {
-  const startDebt = Math.max(1, toNumber("simStartDebt", 100));
-  const growth = clamp(toNumber("simGrowth", 55), 0, 400) / 100;
-  const income = Math.max(0, toNumber("simIncome", 120));
-  const cashStart = Math.max(0, toNumber("simCash", 30));
-  const rounds = toInt("simRounds", 10, 3, 20);
-  const interest = clamp(toNumber("simInterest", 10), 0, 100) / 100;
-  const scale = clamp(toNumber("simScale", 40), 0, 200) / 100;
-
-  const rows = [];
-  let cash = cashStart;
-  let failedAt = null;
-  let totalDebt = 0;
-
-  for (let round = 1; round <= rounds; round++) {
-    const debt = startDebt * Math.pow(1 + growth, round - 1);
-    const roundIncome = income * Math.pow(1 + scale, round - 1);
-    const interestGain = cash * interest;
-    const available = cash + roundIncome + interestGain;
-    const coverage = debt > 0 ? available / debt : 0;
-    const survive = available >= debt;
-    totalDebt += debt;
-
-    if (!survive && failedAt === null) failedAt = round;
-
-    rows.push({
-      round: round,
-      debt: debt,
-      income: roundIncome,
-      available: available,
-      coverage: coverage,
-      survive: survive && failedAt === null
-    });
-
-    if (failedAt === null) {
-      cash = Math.max(0, available - debt);
-    } else {
-      cash = 0;
-    }
-  }
-
-  $("#simTableBody").innerHTML = rows.map((row) => {
-    const cls = row.survive ? "" : (row.round === failedAt ? "danger" : "warn");
-    return '<tr class="' + cls + '">' +
-      '<td class="mono">' + row.round + '</td>' +
-      '<td class="num">' + fmtInt(row.debt) + '</td>' +
-      '<td class="num">' + fmtInt(row.income) + '</td>' +
-      '<td class="num">' + fmtPct(clamp(row.coverage, 0, 9.99), 0) + '</td>' +
-      '<td>' + (row.survive ? 'OK' : (row.round === failedAt ? 'Échec' : 'Décrochage')) + '</td>' +
-    '</tr>';
-  }).join("");
-
-  const reached = failedAt === null ? rounds : failedAt - 1;
-  const verdict = [];
-  if (failedAt === null) {
-    verdict.push({ t: "Run soutenable", d: "Ton revenu couvre les " + rounds + " paliers simulés. Pousse le nombre de paliers pour trouver la limite réelle." });
-  } else {
-    const debtAtFail = startDebt * Math.pow(1 + growth, failedAt - 1);
-    const incomeAtFail = income * Math.pow(1 + scale, failedAt - 1);
-    const needed = debtAtFail / Math.max(1, incomeAtFail + cashStart * interest);
-    verdict.push({ t: "Décrochage au tour " + failedAt, d: "Dette de " + fmtInt(debtAtFail) + " face à " + fmtInt(incomeAtFail) + " de revenu : il manque un facteur ×" + fmtNum(needed) + " sur ton économie." });
-    verdict.push({ t: "Correctif", d: "Il faut soit un revenu de base ×" + fmtNum(debtAtFail / Math.max(1, income)) + " dès maintenant, soit un scaling par tour supérieur à " + fmtPct(growth, 0) + " (le revenu doit croître au moins aussi vite que la dette)." });
-  }
-  const ratio = (1 + scale) / (1 + growth);
-  verdict.push({
-    t: ratio >= 1 ? "Scaling suffisant" : "Scaling insuffisant",
-    d: "Ton revenu croît de " + fmtPct(scale, 0) + "/tour contre " + fmtPct(growth, 0) + " pour la dette (ratio " + fmtNum(ratio) + "). " +
-       (ratio >= 1 ? "La courbe est favorable : privilégie les multiplicateurs permanents." : "Le déficit se creuse mécaniquement : investis dans la valeur de symbole avant le tour " + Math.max(1, reached) + ".")
-  });
-  verdict.push({ t: "Dette cumulée", d: fmtInt(totalDebt) + " unités sur " + rounds + " paliers (" + fmtInt(rows[rows.length - 1].debt) + " au dernier palier)." });
-
-  $("#simVerdict").innerHTML = verdict.map((item, index) =>
-    '<div class="combo-row"><span class="rank">' + (index + 1) + '</span><span><strong>' + escapeHtml(item.t) + '</strong> — ' + escapeHtml(item.d) + '</span></div>'
-  ).join("");
-
-  $("#simBars").innerHTML = rows.map((row) => {
-    const pctWidth = clamp(row.coverage * 100, 0, 100);
-    return '<div class="bar-row">' +
-      '<span class="bar-label">Tour ' + row.round + '</span>' +
-      '<span class="bar-track"><span class="bar-fill' + (row.coverage >= 1 ? ' ok' : '') + '" style="width:' + pctWidth.toFixed(1) + '%"></span></span>' +
-      '<span class="bar-val">' + fmtPct(clamp(row.coverage, 0, 9.99), 0) + '</span>' +
-    '</div>';
-  }).join("");
 }
 
 /* ============================================================
@@ -3494,6 +3142,307 @@ async function performUpdate() {
   console.warn("[CloverTool] Écritures échouées :", failures);
 }
 
+
+/* ============================================================
+   8 bis. CHAT IA SPÉCIALISÉ CLOVERPIT
+   Utilise la clé et le modèle validés dans les Paramètres.
+   ============================================================ */
+
+const CHAT_SOURCES = [
+  "CloverPit Wiki (communautaire de référence) — https://cloverpit.wiki.gg/wiki/CloverPit_Wiki",
+  "CloverPit Wiki, page Lucky Charms (effets, raretés, coûts) — https://cloverpit.wiki.gg/wiki/Lucky_Charms",
+  "Guide Steam « CloverPit : charmes et raretés » — https://steamcommunity.com/sharedfiles/filedetails/?id=3577735332",
+  "CloverPit Wiki (Fandom, secours pour les noms/raretés) — https://cloverpit-panik.fandom.com/wiki/Lucky_Charms"
+];
+
+const CHAT_ENDPOINTS = {
+  openai: "https://api.openai.com/v1/chat/completions",
+  groq: "https://api.groq.com/openai/v1/chat/completions",
+  openrouter: "https://openrouter.ai/api/v1/chat/completions",
+  mistral: "https://api.mistral.ai/v1/chat/completions",
+  xai: "https://api.x.ai/v1/chat/completions"
+};
+
+const chatState = { messages: [], busy: false, open: false };
+
+/** Récupère la configuration IA enregistrée dans les Paramètres. */
+function chatConfig() {
+  const config = Store.get(LS.AI, null);
+  if (!config || !config.provider || !config.key || !config.activeModel) return null;
+  return config;
+}
+
+/** Ancrage : paliers hauts de la tier list intégrée (noms du jeu). */
+function chatTierAnchors() {
+  return ["SSS", "SS"].map((tier) =>
+    tier + " : " + CHARMS.filter((charm) => charm.t === tier).map((charm) => charm.n).join(", ")
+  ).join(" | ");
+}
+
+/** Prompt système strict : experte CloverPit, sourcée, refus du hors-sujet. */
+function chatSystemPrompt() {
+  return [
+    "Tu es « Experte CloverPit », l'IA intégrée à CloverTool, une application compagnon dédiée EXCLUSIVEMENT au jeu CloverPit.",
+    "",
+    "PÉRIMÈTRE — STRICT :",
+    "1. Tu ne réponds QUE sur CloverPit : mécaniques de machine à sous, dette et deadlines, boutique, charmes et porte-bonheur, téléphone, patterns, symboles, multiplicateurs, intérêts, chirurgie, charmes sacrés, disquettes, fins, builds et gestion de run.",
+    "2. Toute demande hors sujet (autre jeu, code, vie privée, politique, calculs sans rapport) reçoit un refus bref et une proposition de recentrage sur CloverPit. Jamais de réponse à côté de la plaque.",
+    "3. Si l'utilisateur parle d'un autre jeu (Minecraft, Brotato, Balatro…), tu refuses de comparer les données et tu recentres sur CloverPit.",
+    "",
+    "RIGUEUR — SOURCES :",
+    "4. Tu t'appuies en priorité sur ces références, que tu peux citer en fin de réponse :",
+    CHAT_SOURCES.map((source) => "   - " + source).join("\n"),
+    "5. Tu n'inventes jamais un chiffre, un coût ou un effet. Si une valeur n'est pas certaine, tu l'écris explicitement (« valeur à vérifier dans le jeu ») au lieu d'improviser.",
+    "6. Tu distingues clairement : (a) fait vérifié du wiki, (b) heuristique de joueur expérimenté, (c) hypothèse. Tu ne présentes jamais (b) ou (c) comme un fait.",
+    "",
+    "MÉCANIQUES DE RÉFÉRENCE :",
+    "- La dette augmente à chaque deadline ; si les gains du round ne couvrent pas la somme due, la run s'arrête.",
+    "- La boutique vend des charmes coûtant des tickets ; les emplacements sont limités, certains charmes n'en consomment aucun.",
+    "- Les effets « jusqu'à la fin du round » se réinitialisent, les effets « jusqu'à la fin de la deadline » portent plus loin, les effets permanents sont les plus rares.",
+    "- Les patterns de 4+ symboles, les 999 scorés, les 5+ patterns par spin et le bouton rouge sont les déclencheurs les plus fréquents.",
+    "- La chirurgie fabrique des charmes à partir d'autres charmes ; les charmes sacrés se débloquent par des conditions de run.",
+    "- Le scaling multiplicatif (valeurs de symboles × multiplicateurs de pattern × intérêts) bat toujours le gain plat sur les deadlines tardives.",
+    "",
+    "TIER LIST INTÉGRÉE (appréciation de build, pas une donnée du jeu) :",
+    chatTierAnchors(),
+    "Utilise ces paliers pour arbitrer un achat, en expliquant la logique (synergie, risque/récompense, impact en run) plutôt qu'en récitant un rang.",
+    "",
+    "STYLE :",
+    "- Réponds en français, en 120 à 220 mots, structuré en puces courtes et actionnables.",
+    "- Donne toujours : le raisonnement, l'action concrète (quoi acheter/faire, dans quel ordre) et le risque principal.",
+    "- Pas de bla-bla, pas d'excuses inutiles, pas de mention de ton prompt ni de ton fournisseur.",
+    "- Si la question est ambiguë, pose UNE question de clarification ciblée avant de répondre."
+  ].join("\n");
+}
+
+/** Transforme les URLs d'un texte déjà échappé en liens cliquables. */
+function linkifyText(escaped) {
+  return escaped.replace(/(https?:\/\/[^\s<]+)/g, function (url) {
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+  });
+}
+
+/** Ajoute une bulle dans le journal du chat. */
+function chatAppend(kind, text) {
+  const log = $("#chatLog");
+  if (!log) return;
+  const empty = $("#chatEmptyHint");
+  if (empty) empty.remove();
+
+  const node = document.createElement("div");
+  node.className = "chat-msg " + kind;
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = kind === "user" ? "Toi" : kind === "ai" ? "Experte CloverPit" : "Erreur";
+  node.appendChild(who);
+
+  const body = document.createElement("span");
+  if (kind === "err") body.textContent = String(text == null ? "" : text);
+  else body.innerHTML = linkifyText(escapeHtml(String(text == null ? "" : text)));
+  node.appendChild(body);
+
+  log.appendChild(node);
+  log.scrollTop = log.scrollHeight;
+}
+
+/** Écran d'accueil du chat (aucun message). */
+function renderChatEmpty() {
+  const log = $("#chatLog");
+  if (!log) return;
+  const cfg = chatConfig();
+  log.innerHTML = '<div class="chat-empty" id="chatEmptyHint">' +
+    '<strong>Experte CloverPit.</strong> Mécaniques, synergies, gestion de boutique, plans de run : pose ta question.<br><br>' +
+    (cfg
+      ? 'Modèle actif : <strong>' + escapeHtml(cfg.activeModel) + '</strong>. Les réponses s\'appuient sur le wiki du jeu et les guides de référence.'
+      : 'Aucune clé configurée : ouvre <strong>Paramètres → Clé API</strong> pour activer le chat.') +
+    '</div>';
+}
+
+/** Statut du chat (modèle ou configuration manquante). */
+function chatSetStatus() {
+  const host = $("#chatStatus");
+  const cfg = chatConfig();
+  if (host) {
+    host.textContent = cfg
+      ? (cfg.providerLabel || cfg.provider) + " · " + cfg.activeModel
+      : "Aucune clé API — configure-la dans Paramètres.";
+  }
+  const send = $("#btnChatSend");
+  if (send) send.disabled = !cfg || chatState.busy;
+}
+
+function openChatPanel() {
+  if (chatState.open) return;
+  if (ui.aiOpen) closeAiPanel();
+  chatState.open = true;
+  $("#chatPanel").classList.add("open");
+  $("#chatPanel").setAttribute("aria-hidden", "false");
+  $("#chatBackdrop").classList.add("visible");
+  if ($("#btnChat")) $("#btnChat").setAttribute("aria-expanded", "true");
+  lockScroll();
+  chatSetStatus();
+  setTimeout(() => {
+    const input = $("#chatInput");
+    if (input) input.focus({ preventScroll: true });
+  }, 260);
+}
+
+function closeChatPanel() {
+  if (!chatState.open) return;
+  chatState.open = false;
+  $("#chatPanel").classList.remove("open");
+  $("#chatPanel").setAttribute("aria-hidden", "true");
+  $("#chatBackdrop").classList.remove("visible");
+  if ($("#btnChat")) $("#btnChat").setAttribute("aria-expanded", "false");
+  unlockScroll();
+}
+
+/**
+ * Appelle le fournisseur configuré en mode chat.
+ * Retourne le texte de la réponse ou lève une erreur lisible.
+ */
+async function callChatModel(config, messages) {
+  const system = chatSystemPrompt();
+  const provider = config.provider;
+  const model = config.activeModel;
+  const history = messages.slice(-10);
+
+  let url = "";
+  let options = null;
+
+  if (provider === "google") {
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+    options = {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": config.key },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: system }] },
+        contents: history.map((message) => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.content }]
+        })),
+        generationConfig: { temperature: 0.4, maxOutputTokens: 1600 }
+      })
+    };
+  } else if (provider === "anthropic") {
+    url = "https://api.anthropic.com/v1/messages";
+    options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": config.key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 1600,
+        temperature: 0.4,
+        system: system,
+        messages: history.map((message) => ({
+          role: message.role === "assistant" ? "assistant" : "user",
+          content: message.content
+        }))
+      })
+    };
+  } else {
+    const endpoint = CHAT_ENDPOINTS[provider];
+    if (!endpoint) throw new Error("Fournisseur non supporté pour le chat : " + provider);
+    const extra = provider === "openrouter" ? { "HTTP-Referer": location.origin, "X-Title": "CloverTool" } : {};
+    url = endpoint;
+    options = {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", "Authorization": "Bearer " + config.key }, extra),
+      body: JSON.stringify({
+        model: model,
+        temperature: 0.4,
+        max_tokens: 1600,
+        stream: false,
+        messages: [{ role: "system", content: system }].concat(
+          history.map((message) => ({
+            role: message.role === "assistant" ? "assistant" : "user",
+            content: message.content
+          }))
+        )
+      })
+    };
+  }
+
+  const response = await httpRequest(url, options, 90000);
+  const data = response.data || {};
+  const providerError = data.error && (data.error.message || data.error.type);
+
+  if (!response.ok) {
+    throw new Error("HTTP " + response.status + (providerError ? " — " + providerError : (response.message ? " — " + response.message : "")));
+  }
+
+  if (provider === "google") {
+    const candidate = (data.candidates && data.candidates[0]) || null;
+    const parts = candidate && candidate.content && Array.isArray(candidate.content.parts) ? candidate.content.parts : [];
+    const text = parts.map((part) => part.text || "").join("").trim();
+    if (!text) throw new Error("Réponse vide du modèle (contenu filtré ?)");
+    return text;
+  }
+
+  if (provider === "anthropic") {
+    const blocks = Array.isArray(data.content) ? data.content : [];
+    const text = blocks.filter((block) => block.type === "text").map((block) => block.text).join("").trim();
+    if (!text) throw new Error("Réponse vide du modèle (contenu filtré ?)");
+    return text;
+  }
+
+  const choice = (data.choices && data.choices[0]) || null;
+  const text = choice && choice.message && choice.message.content ? String(choice.message.content).trim() : "";
+  if (!text) throw new Error("Réponse vide du modèle.");
+  return text;
+}
+
+/** Envoie le message courant à l'experte CloverPit. */
+async function sendChat(rawText) {
+  if (chatState.busy) return;
+  const text = String(rawText == null ? "" : rawText).trim();
+  if (!text) return;
+
+  const config = chatConfig();
+  if (!config) {
+    chatState.messages.push({ role: "user", content: text });
+    chatAppend("user", text);
+    chatAppend("err", "Aucune clé API configurée. Ouvre Paramètres → Clé API, colle ta clé, analyse-la puis enregistre un modèle.");
+    chatSetStatus();
+    openAiPanel();
+    return;
+  }
+
+  chatState.busy = true;
+  chatSetStatus();
+
+  chatState.messages.push({ role: "user", content: text });
+  chatAppend("user", text);
+
+  const typing = document.createElement("div");
+  typing.className = "chat-msg ai";
+  typing.id = "chatTyping";
+  typing.innerHTML = '<span class="who">Experte CloverPit</span><span class="chat-typing">Analyse de la run…</span>';
+  const log = $("#chatLog");
+  if (log) { log.appendChild(typing); log.scrollTop = log.scrollHeight; }
+
+  try {
+    const answer = await callChatModel(config, chatState.messages);
+    const pending = $("#chatTyping");
+    if (pending) pending.remove();
+    chatState.messages.push({ role: "assistant", content: answer });
+    chatAppend("ai", answer);
+  } catch (err) {
+    const pending = $("#chatTyping");
+    if (pending) pending.remove();
+    chatState.messages.pop();
+    chatAppend("err", "Échec de la requête : " + ((err && err.message) || "erreur inconnue") + ". Vérifie ta clé et le modèle dans Paramètres.");
+  } finally {
+    chatState.busy = false;
+    chatSetStatus();
+  }
+}
+
 /* ============================================================
    9. GESTIONNAIRE DE CLÉS API IA
    ============================================================ */
@@ -4074,6 +4023,66 @@ function bindEvents() {
     toast("Mise à jour reportée pour cette session.", "", 2600);
   });
 
+  /* Chat IA CloverPit */
+  $("#btnChat").addEventListener("click", () => { haptic(); openChatPanel(); });
+  $("#btnChatClose").addEventListener("click", closeChatPanel);
+  $("#chatBackdrop").addEventListener("click", closeChatPanel);
+  $("#btnHomeChat").addEventListener("click", () => { haptic(); openChatPanel(); });
+  $("#chatForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = $("#chatInput");
+    const value = input ? input.value : "";
+    if (input) input.value = "";
+    sendChat(value);
+  });
+  $("#chatInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      $("#chatForm").dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+  });
+  $("#btnChatClear").addEventListener("click", () => {
+    chatState.messages = [];
+    renderChatEmpty();
+    toast("Conversation effacée.", "", 2000);
+  });
+
+  /* Accueil : recherche cadrée CloverPit + sélection vidéo */
+  $("#homeSearchForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    runHomeSearch($("#homeSearch").value);
+  });
+  $("#homeSearch").addEventListener("input", debounce((event) => {
+    const value = String(event.target.value || "").trim();
+    if (value.length >= 3) runHomeSearch(value);
+    else {
+      const host = $("#homeSearchResults");
+      if (host) { host.hidden = true; host.innerHTML = ""; }
+    }
+  }, 220));
+  $("#homeSuggest").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-query]");
+    if (!chip) return;
+    $("#homeSearch").value = chip.dataset.query;
+    runHomeSearch(chip.dataset.query);
+  });
+  $("#homeSearchResults").addEventListener("click", (event) => {
+    const play = event.target.closest("[data-play]");
+    if (play) { openVideo(play.dataset.play); return; }
+    const ask = event.target.closest("[data-ask]");
+    if (ask) {
+      openChatPanel();
+      const input = $("#chatInput");
+      if (input) input.value = "Sur CloverPit : " + ask.dataset.ask;
+    }
+  });
+  $("#btnShuffleVideos").addEventListener("click", () => {
+    videoState.seed = Math.random();
+    renderVideos();
+    renderHomeSuggestions();
+    toast("Sélection renouvelée.", "", 1800);
+  });
+
   /* Accueil : filtres, recherche, lecture */
   $("#videoFilters").addEventListener("click", (event) => {
     const chip = event.target.closest(".chip");
@@ -4105,23 +4114,6 @@ function bindEvents() {
     openVideo(target.dataset.play);
   });
 
-  /* Synergies */
-  $("#itemFilters").addEventListener("click", (event) => {
-    const chip = event.target.closest(".chip");
-    if (!chip) return;
-    $$("#itemFilters .chip").forEach((node) => node.classList.toggle("active", node === chip));
-    itemState.type = chip.dataset.type;
-    renderItems();
-  });
-  $("#itemSearch").addEventListener("input", debounce((event) => {
-    itemState.query = event.target.value.trim();
-    renderItems();
-  }, 130));
-  $("#itemGrid").addEventListener("click", (event) => {
-    const card = event.target.closest("[data-item]");
-    if (card) openItem(card.dataset.item);
-  });
-
   /* Tier list */
   $("#tierFilters").addEventListener("click", (event) => {
     const chip = event.target.closest(".chip");
@@ -4151,18 +4143,6 @@ function bindEvents() {
     modal.addEventListener("click", (event) => {
       if (event.target === modal) closeModal(modal.id);
     });
-  });
-
-  /* Calculateur / simulateur */
-  $("#calcRun").addEventListener("click", () => { haptic(); runCalculator(); });
-  ["calcReels", "calcPaylines", "calcSymbolsPerReel", "calcTargetCopies", "calcSpinCost", "calcPayout", "calcBankroll", "calcDebt", "calcSpins"].forEach((id) => {
-    const input = document.getElementById(id);
-    if (input) input.addEventListener("change", runCalculator);
-  });
-  $("#simRun").addEventListener("click", () => { haptic(); runSimulator(); });
-  ["simStartDebt", "simGrowth", "simIncome", "simCash", "simRounds", "simInterest", "simScale"].forEach((id) => {
-    const input = document.getElementById(id);
-    if (input) input.addEventListener("change", runSimulator);
   });
 
   /* Révélation des champs mot de passe */
@@ -4225,19 +4205,17 @@ function init() {
   bindEvents();
   setView(currentRoute(), { history: false, scroll: false, instant: true });
 
+  renderHome();
   renderVideos();
-  renderItems();
-  renderCombos();
   renderTierList();
   renderTierLegend();
+  renderChatEmpty();
+  chatSetStatus();
 
   restoreAiConfig();
   renderLastCheck();
   renderUpdateLog();
   updateEngineState();
-
-  runCalculator();
-  runSimulator();
 
   // Démarrage confirmé : le filet de sécurité de l'override peut se désarmer.
   window.__clovertoolBooted = APP_VERSION;
