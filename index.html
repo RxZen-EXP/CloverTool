@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.0.0">
+<meta name="app-version" content="1.1.1">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -892,6 +892,67 @@ tr.warn td{color:#e8c98a;}
 .combo-row strong{color:var(--txt);}
 
 /* ============================================================
+   TIER LIST
+   ============================================================ */
+.tier-board{display:flex;flex-direction:column;gap:9px;}
+.tier-row{
+  display:grid;grid-template-columns:82px 1fr;
+  background:linear-gradient(180deg,#1C1C22 0%,#17171C 100%);
+  border:1px solid var(--line);
+  border-radius:4px;
+  overflow:hidden;
+  position:relative;
+}
+.tier-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tier,#4a4a57);}
+.tier-label{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:12px 6px 12px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 70%);
+  border-right:1px solid var(--line-soft);
+}
+.tier-label .t-letter{font-weight:900;font-size:1.05rem;letter-spacing:.07em;color:var(--tier,#fff);line-height:1;text-shadow:0 0 18px rgba(0,0,0,.6);}
+.tier-label .t-count{font-size:.55rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#75758a;white-space:nowrap;}
+.tier-chips{display:flex;flex-wrap:wrap;gap:5px;padding:9px 10px;align-content:flex-start;}
+.tier-charm{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 8px;
+  font-size:.71rem;font-weight:700;line-height:1.3;
+  color:#dadade;background:#1F1F27;border:1px solid #2B2B35;border-radius:2px;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.tier-charm .dot{width:5px;height:5px;border-radius:50%;background:var(--tier,#666);flex:0 0 auto;}
+.tier-charm:hover{color:#fff;border-color:var(--tier);background:#272730;}
+.tier-charm .tc{font-size:.58rem;color:#7f7f8d;font-weight:800;letter-spacing:.03em;}
+.tier-row[data-tier="SSS"]{--tier:#E6B34A;}
+.tier-row[data-tier="SS"]{--tier:#FF2A36;}
+.tier-row[data-tier="S"]{--tier:#FF7A3D;}
+.tier-row[data-tier="A"]{--tier:#B078FF;}
+.tier-row[data-tier="B"]{--tier:#5AA9FF;}
+.tier-row[data-tier="C"]{--tier:#3FBF7F;}
+.tier-row[data-tier="D"]{--tier:#9A9AAA;}
+.tier-row[data-tier="E"]{--tier:#6E6E7C;}
+.tier-row[data-tier="F"]{--tier:#7E3038;}
+.tier-row[data-tier="SSS"] .tier-label{background:linear-gradient(135deg,rgba(230,179,74,.16),transparent 65%);}
+.tier-row[data-tier="SS"] .tier-label{background:linear-gradient(135deg,rgba(255,42,54,.16),transparent 65%);}
+.tier-row[data-tier="S"] .tier-label{background:linear-gradient(135deg,rgba(255,122,61,.14),transparent 65%);}
+.tier-row[data-tier="A"] .tier-label{background:linear-gradient(135deg,rgba(176,120,255,.13),transparent 65%);}
+.tier-empty{padding:0 10px 9px;font-size:.7rem;color:#6f6f7e;font-style:italic;}
+.tier-total{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  font-size:.7rem;color:#7d7d8d;margin-bottom:12px;
+}
+.tier-total strong{color:var(--txt);}
+
+@media (max-width:560px){
+  .tier-row{grid-template-columns:60px 1fr;}
+  .tier-label{padding:10px 4px 10px 8px;}
+  .tier-label .t-letter{font-size:.9rem;}
+  .tier-label .t-count{font-size:.48rem;}
+  .tier-charm{font-size:.66rem;padding:4px 6px;}
+}
+
+/* ============================================================
    SIMULATEUR
    ============================================================ */
 .bars{display:flex;flex-direction:column;gap:7px;}
@@ -1023,7 +1084,7 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.0.0</span>
+    <span class="brand-version mono" id="headerVersion">v1.1.1</span>
   </div>
 
   <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
@@ -1060,6 +1121,10 @@ canvas{display:block;width:100%;height:auto;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
         <span>Synergies &amp; Objets<span class="nav-sub">Combos &amp; modificateurs</span></span>
       </a>
+      <a href="#tierlist" data-view="tierlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+        <span>Tier List<span class="nav-sub">Charmes &amp; porte-bonheur SSS → F</span></span>
+      </a>
       <a href="#simulateur" data-view="simulateur">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>
         <span>Simulateur Run / Dette<span class="nav-sub">Paliers &amp; gestion des tours</span></span>
@@ -1076,7 +1141,7 @@ canvas{display:block;width:100%;height:auto;}
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.0.0</span>
+      <span class="mono" id="drawerVersion">v1.1.1</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1239,6 +1304,44 @@ canvas{display:block;width:100%;height:auto;}
     </div>
   </section>
 
+  <!-- ---------- TIER LIST ---------- -->
+  <section class="view" id="view-tierlist" aria-labelledby="h-tier">
+    <div class="page-head">
+      <span class="eyebrow">Tier list complète</span>
+      <h1 id="h-tier">Tous les charmes &amp; porte-bonheur, classés</h1>
+      <p>201 charmes de CloverPit — boutique, raretés, sacrés et recettes de chirurgie — rangés en neuf paliers :
+        <strong style="color:var(--txt)">SSS</strong> = tu le prends quoi qu'il arrive, <strong style="color:var(--txt)">F</strong> = piège.
+        Filtre par catégorie, cherche un nom, clique une puce pour l'effet exact et le verdict.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="tierFilters" role="tablist" aria-label="Filtrer par catégorie">
+        <button class="chip active" data-cat="all" role="tab" aria-selected="true" type="button">Tout</button>
+        <button class="chip" data-cat="scaling" role="tab" aria-selected="false" type="button">Scaling</button>
+        <button class="chip" data-cat="mult" role="tab" aria-selected="false" type="button">Multiplicateurs</button>
+        <button class="chip" data-cat="chance" role="tab" aria-selected="false" type="button">Chance &amp; Luck</button>
+        <button class="chip" data-cat="eco" role="tab" aria-selected="false" type="button">Économie</button>
+        <button class="chip" data-cat="boutique" role="tab" aria-selected="false" type="button">Boutique</button>
+        <button class="chip" data-cat="survie" role="tab" aria-selected="false" type="button">Survie</button>
+        <button class="chip" data-cat="sacre" role="tab" aria-selected="false" type="button">Sacré &amp; DLC</button>
+        <button class="chip" data-cat="piege" role="tab" aria-selected="false" type="button">Pièges</button>
+        <button class="chip" data-cat="chirurgie" role="tab" aria-selected="false" type="button">Chirurgie</button>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="tierSearch" placeholder="Chercher un charme, un effet…" aria-label="Rechercher un charme" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="tier-total" id="tierTotal" aria-live="polite"></div>
+    <div class="tier-board" id="tierBoard" aria-live="polite"></div>
+
+    <div class="card card-pad" style="margin-top:18px;">
+      <div class="card-title">Comment lire les paliers</div>
+      <div class="combo-list" id="tierLegend"></div>
+    </div>
+  </section>
+
   <!-- ---------- SIMULATEUR ---------- -->
   <section class="view" id="view-simulateur" aria-labelledby="h-sim">
     <div class="page-head">
@@ -1331,81 +1434,10 @@ canvas{display:block;width:100%;height:auto;}
     <div class="page-head">
       <span class="eyebrow">Application</span>
       <h1 id="h-param">Paramètres</h1>
-      <p>Version, dépôt GitHub de mise à jour et gestion du stockage local. Le moteur d'auto-mise à jour remplace réellement le fichier <span class="mono">index.html</span> de l'application.</p>
+      <p>Version installée, stockage local et réglages IA. La source de mise à jour est figée dans le code : rien à saisir, elle fonctionne à l'identique sur n'importe quel appareil.</p>
     </div>
 
     <div class="settings-stack">
-      <div class="card card-pad">
-        <div class="card-title">Version &amp; mises à jour</div>
-        <div class="settings-row">
-          <div>
-            <div class="sr-label">Version installée</div>
-            <div class="sr-sub">Dernière vérification : <span id="lastCheckLabel">jamais</span></div>
-          </div>
-          <span class="badge-version mono" id="settingsVersion">v1.0.0</span>
-        </div>
-        <div class="settings-row">
-          <div>
-            <div class="sr-label">Vérifier maintenant</div>
-            <div class="sr-sub">Interroge l'API GitHub (sans cache) et compare les versions.</div>
-          </div>
-          <button class="btn btn-ghost" id="btnCheckUpdate" type="button">Vérifier</button>
-        </div>
-        <div class="settings-row">
-          <div>
-            <div class="sr-label">État du moteur</div>
-            <div class="sr-sub" id="updateEngineState">—</div>
-          </div>
-          <button class="btn btn-ghost" id="btnRepairUpdate" type="button">Ré-appliquer l'override</button>
-        </div>
-        <div class="notice neutral">
-          APK / WebView sans bridge natif : le nouveau code est conservé dans le stockage applicatif
-          (IndexedDB puis localStorage) et remplace le document au démarrage suivant. C'est le mode qui rend
-          la mise à jour « en un clic » possible depuis un simple fichier HTML exporté en APK.
-        </div>
-      </div>
-
-      <div class="card card-pad">
-        <div class="card-title">Dépôt GitHub (source de mise à jour)</div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="ghUser">Pseudo GitHub</label>
-            <input type="text" id="ghUser" placeholder="ex: monpseudo" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label for="ghRepo">Dépôt</label>
-            <input type="text" id="ghRepo" placeholder="ex: clovertool" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label for="ghFolder">Dossier</label>
-            <input type="text" id="ghFolder" placeholder="ex: app" autocomplete="off" spellcheck="false">
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="ghBranch">Branche</label>
-            <input type="text" id="ghBranch" placeholder="main" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label for="ghToken">Token (fallback local)</label>
-            <div class="input-group">
-              <input type="password" id="ghToken" placeholder="ghp_… (optionnel)" autocomplete="off" spellcheck="false">
-              <button class="reveal" type="button" data-reveal="ghToken" aria-label="Afficher ou masquer le token">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="notice neutral">
-          Le token est d'abord lu depuis la ressource privée <span class="mono">GITHUB_TOKEN</span> (variable injectée par le wrapper natif,
-          balise meta ou bridge Android). Le champ ci-dessous n'est qu'un secours stocké localement sur cet appareil.
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-          <button class="btn btn-primary" id="btnSaveGh" type="button">Enregistrer</button>
-          <button class="btn btn-ghost" id="btnTestGh" type="button">Tester la connexion</button>
-        </div>
-      </div>
-
       <div class="card card-pad">
         <div class="card-title">Stockage local</div>
         <div class="settings-row">
@@ -1421,12 +1453,6 @@ canvas{display:block;width:100%;height:auto;}
             <div class="sr-sub" id="aiStorageState">Aucun fournisseur configuré.</div>
           </div>
           <button class="btn btn-ghost" id="btnClearAI" type="button">Effacer</button>
-        </div>
-        <div class="settings-row">
-          <div>
-            <div class="sr-label">Journal des mises à jour</div>
-            <div class="sr-sub" id="updateLog">Aucune opération enregistrée.</div>
-          </div>
         </div>
       </div>
 
@@ -1577,7 +1603,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.1";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -1758,7 +1784,7 @@ function unlockScroll() {
 /* ============================================================
    2. NAVIGATION : DRAWER, ROUTEUR, PANNEAU API
    ============================================================ */
-const VIEWS = ["accueil", "calculateur", "synergies", "simulateur", "parametres"];
+const VIEWS = ["accueil", "calculateur", "synergies", "tierlist", "simulateur", "parametres"];
 const ui = {
   drawerOpen: false,
   aiOpen: false,
@@ -2227,6 +2253,324 @@ function renderCombos() {
 }
 
 /* ============================================================
+   4 bis. TIER LIST : CHARMES & PORTE-BONHEUR
+   Source des noms, raretés, coûts et effets : CloverPit Wiki (wiki.gg)
+   + guide Steam des raretés réelles (Common → Ultra Legendary).
+   Le classement (SSS → F) est un jugement de valeur, pas une donnée du jeu.
+   ============================================================ */
+const TIER_META = [
+  { key: "SSS", desc: "La crème absolue. Tu le prends quoi qu'il arrive, même hors build : il gagne la run à lui seul." },
+  { key: "SS", desc: "Quasi automatique. Un des moteurs du build, à acheter dès qu'il apparaît." },
+  { key: "S", desc: "Excellent. Très fort dans son rôle, ou socle indispensable d'un archétype." },
+  { key: "A", desc: "Très bon. Gros apport, mais conditionnel ou un cran en dessous des paliers du dessus." },
+  { key: "B", desc: "Bon. Utile, fiable, sans casser la run : le remplissage de qualité." },
+  { key: "C", desc: "Moyen. Ça dépanne tôt, ça se revend ensuite. À ne pas construire autour." },
+  { key: "D", desc: "Faible. Effet trop lent, trop conditionnel ou trop cher pour l'emplacement." },
+  { key: "E", desc: "Mauvais. Coût d'opportunité réel : tu perds un slot et/ou de la dette." },
+  { key: "F", desc: "La merde. Piège pur : ça sabote la run ou ça ne fait littéralement rien d'utile." }
+];
+
+const TIER_CAT = {
+  scaling: "Scaling",
+  mult: "Multiplicateurs",
+  chance: "Chance & Luck",
+  eco: "Économie",
+  boutique: "Boutique",
+  survie: "Survie",
+  sacre: "Sacré & DLC",
+  piege: "Piège"
+};
+
+/* n = nom, t = palier, r = rareté, c = coût (ou recette), k = catégorie, d = effet, w = verdict, s = chirurgie */
+const CHARMS = [
+  /* ---------- Pool principal : boutique ---------- */
+  { n: "Cat Food", t: "SSS", r: "Commun", c: 4, k: "survie", d: "+2 spins par round.", w: "Plus de spins = plus de patterns, plus de déclenchements, plus de scaling. Aucune condition, aucun drawback : le meilleur achat du jeu." },
+  { n: "Stain", t: "SSS", r: "Commun", c: 1, k: "scaling", d: "Au moins 1 pattern de 4+ symboles dans un spin : tous les patterns gagnent leur valeur de base jusqu'à la fin du round.", w: "1 ticket pour un scaling de patterns quasi gratuit et répétable chaque round." },
+  { n: "Very Big Mushroom", t: "SSS", r: "Légendaire", c: 3, k: "scaling", d: "15+ patterns dans un spin : double la valeur de tous les symboles jusqu'à la fin de la deadline.", w: "Le multiplicateur le plus large du jeu, et il tient toute la deadline." },
+  { n: "Nuclear Button", t: "SSS", r: "Légendaire", c: 4, k: "mult", d: "Tous les charmes déclenchés par le bouton rouge se déclenchent une fois de plus (-1 emplacement).", w: "Double tous tes effets à bouton rouge : c'est un multiplicateur d'effets, pas un effet." },
+  { n: "Megaphone", t: "SSS", r: "Légendaire", c: 7, k: "eco", d: "Toutes les capacités choisies au téléphone se déclenchent une fois de plus (-1 emplacement).", w: "Tu doubles chaque appel de la run : valeurs, multiplicateurs, espace, restocks." },
+  { n: "D6", t: "SSS", r: "Rare", c: 2, k: "boutique", d: "Restock gratuit de la boutique à la fin de chaque round.", w: "Un restock par round, gratuit, pour toujours : tu vois 4 charmes de plus par round." },
+  { n: "Eternity", t: "SSS", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 scoré : +1 répétition de pattern jusqu'à la fin du round (cumulable).", w: "Répétition cumulable : chaque 999 multiplie tous les patterns du round. Charme sacré, donc à prendre les yeux fermés." },
+
+  { n: "Tarot Deck", t: "SS", r: "Rare", c: 2, k: "mult", d: "Multiplicateur de symboles +1 par charme déclenché dans un spin ; remis à 0 si rien ne déclenche.", w: "Monte très vite avec n'importe quel build à déclenchements — et tu joues déjà des déclencheurs." },
+  { n: "Pentacle", t: "SS", r: "Peu commun", c: 3, k: "mult", d: "Multiplicateur de symboles +1, +1 de plus à chaque spin avec 5+ patterns.", w: "Croissance permanente sans condition cassante : le socle des builds multiplicateurs." },
+  { n: "Mushrooms", t: "SS", r: "Commun", c: 2, k: "scaling", d: "Pendant chaque spin, tous les symboles gagnent leur valeur de base pour chaque pattern au-delà du 2e (reset en fin de round).", w: "2 tickets pour un scaling de symboles qui repart à chaque round : le meilleur ratio du magasin." },
+  { n: "Car Battery", t: "SS", r: "Commun", c: 2, k: "survie", d: "Sans emplacement : recharge immédiatement toutes les charges de tous les charmes à bouton rouge.", w: "Gratuit en espace, et il rend le bouton rouge jouable à chaque round." },
+  { n: "Garbage", s: 1, t: "SSS", r: "Chirurgie", c: "2 charmes", k: "scaling", d: "Sans emplacement : tous les symboles gagnent leur valeur de base, définitivement.", w: "Sans emplacement et permanent : c'est un achat de scaling pur que tu peux fabriquer en boucle." },
+  { n: "Graded Card", s: 1, t: "SSS", r: "Chirurgie", c: "The Collector + Dark Lotus", k: "mult", d: "Tous les modificateurs qui donnent +2 ou +1 donnent désormais ×2 et ×2.", w: "Transforme chaque petit bonus en multiplicateur : casse littéralement l'échelle des modificateurs." },
+  { n: "Trash Can", s: 1, t: "SS", r: "Chirurgie", c: "3 charmes", k: "mult", d: "Sans emplacement : multiplicateur de symboles +1 permanent.", w: "+1 multiplicateur définitif sans consommer d'emplacement : à fabriquer en série." },
+  { n: "Dumpster", s: 1, t: "SS", r: "Chirurgie", c: "4 charmes", k: "mult", d: "Sans emplacement : multiplicateur de patterns +1 permanent.", w: "Les multiplicateurs de patterns sont rares : celui-ci est gratuit en place et permanent." },
+  { n: "Bullet Train", s: 1, t: "SS", r: "Chirurgie", c: "Steam + Diesel Locomotive", k: "mult", d: "Double les multiplicateurs de patterns et de symboles à chaque round terminé sans gagner un seul coin.", w: "Avec Depression ou un build sans gain volontaire, c'est du ×2 par round, sans limite." },
+  { n: "Number 1", t: "SS", r: "Rare", c: 3, k: "mult", d: "Bouton rouge : les patterns à symboles jaunes se déclenchent une fois de plus pour le round.", w: "Avec Nuclear Button et les images de symboles, les patterns jaunes deviennent une machine à sous infinie." },
+  { n: "CloverPet", t: "SS", r: "Rare", c: 1, k: "mult", d: "Multiplicateur de symboles +1 par 5 tickets possédés.", w: "1 ticket, et tes tickets ne servent qu'à ça : un multiplicateur qui monte tout seul." },
+  { n: "Consolation Prize", t: "SS", r: "Commun", c: 2, k: "scaling", d: "Déclenchement aléatoire 25 %, uniquement si le spin ne score aucun pattern : tous les symboles gagnent leur valeur de base, en permanence.", w: "Les spins ratés deviennent ton moteur de scaling permanent. Aucun downside réel." },
+  { n: "Midas Touch", t: "SS", r: "Rare", c: 3, k: "scaling", d: "Bouton rouge : pendant le round, tous les symboles scorés gagnent leur valeur de base, définitivement.", w: "Chaque activation est un investissement permanent, et Nuclear Button le rejoue." },
+  { n: "Weird Clock", t: "SS", r: "Légendaire", c: 5, k: "survie", d: "Bouton rouge : +1 round pour la deadline (défaussé après 5 déclenchements dans une deadline).", w: "Des rounds en plus, c'est du temps de scaling pur ; combote avec tout charme de charge." },
+  { n: "Shopping Cart", t: "SS", r: "Rare", c: 3, k: "boutique", d: "Multiplicateur de symboles +2 par restock gratuit possédé ; +1 restock gratuit à chaque deadline.", w: "Il génère sa propre ressource et la convertit en multiplicateur : boucle fermée." },
+  { n: "Golden Horseshoe", t: "SS", r: "Légendaire", c: 4, k: "chance", d: "Bouton rouge : tous les charmes à déclenchement aléatoire s'activent au spin suivant (10 % de défausse si utilisé 5+ fois par round).", w: "Avec 4-5 charmes aléatoires, c'est un round entier de déclenchements garantis à la demande." },
+  { n: "Raging Capitalist", t: "SS", r: "Rare", c: 3, k: "eco", d: "+5 % de chance d'appliquer le modificateur Ticket à n'importe quel symbole, +1 % par charme acheté (max 25 %).", w: "Les tickets achètent tout le reste : cette pompe tourne toute la run et s'auto-améliore." },
+  { n: "Eye of God", t: "SS", r: "Sacré", c: 0, k: "sacre", d: "Chaque pattern « Eye » scoré : regagne tous les coins gagnés via les 999 de la run.", w: "Effet rétroactif énorme en fin de run : un seul Eye paie des deadlines entières." },
+
+  { n: "Hamsa", t: "S", r: "Peu commun", c: 2, k: "mult", d: "Les patterns se déclenchent une fois de plus au premier spin de chaque round.", w: "Un pattern en plus par round, sans condition, pour 2 tickets." },
+  { n: "Number 2", t: "S", r: "Rare", c: 3, k: "mult", d: "Bouton rouge : les patterns à symboles non-jaunes se déclenchent une fois de plus pour le round.", w: "Le miroir de Number 1 : à choisir selon les symboles que tu joues." },
+  { n: "Dung Beetle", t: "S", r: "Légendaire", c: 5, k: "scaling", d: "Chaque charme défaussé : tous les symboles gagnent leur valeur de base, en permanence.", w: "Si tu défausses beaucoup (D6, Fidelity Card), c'est du scaling permanent quasi gratuit." },
+  { n: "Fidelity Card", t: "S", r: "Peu commun", c: 2, k: "boutique", d: "Les charmes coûtent 1 ticket de moins à la boutique.", w: "Sur 20 achats, c'est 20 tickets : le meilleur investissement du magasin." },
+  { n: "Greedy King", t: "S", r: "Rare", c: 3, k: "scaling", d: "+3 % de chance d'appliquer le modificateur Doré, +2 % par round sauté en terminant une deadline (max 25 %).", w: "Le Doré monte les symboles en permanence : c'est du scaling qui ne s'arrête jamais." },
+  { n: "Lost Briefcase", t: "S", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : gagne immédiatement 30 % du montant de la dette.", w: "30 % de la dette pour 2 tickets et zéro emplacement : la meilleure assurance anti-échec." },
+  { n: "Ankh", t: "S", r: "Rare", c: 2, k: "survie", d: "Quand tu vas mourir : +2 rounds, puis le charme est défaussé.", w: "Deux rounds de rattrapage : c'est souvent la run sauvée in extremis." },
+  { n: "Music Tape", t: "S", r: "Légendaire", c: 5, k: "survie", d: "Sans emplacement : +1 round immédiat pour la deadline.", w: "Un round gratuit sans consommer d'emplacement." },
+  { n: "Property Certificate", t: "S", r: "Peu commun", c: 2, k: "boutique", d: "+2 emplacements de charmes.", w: "Deux emplacements = deux moteurs de build en plus ; indispensable dès le milieu de run." },
+  { n: "Cardboard House", t: "S", r: "Commun", c: 2, k: "boutique", d: "Sans emplacement : +1 emplacement de charme (ne réapparaît plus après usage).", w: "Un emplacement gratuit et permanent pour 2 tickets." },
+  { n: "Beach Hotel", s: 1, t: "S", r: "Chirurgie", c: "Property Certificate + Sardines", k: "boutique", d: "+3 emplacements de charmes.", w: "Le plus gros gain d'espace du jeu, et Sardines est un charme poubelle à sacrifier." },
+  { n: "Cigarettes", t: "S", r: "Commun", c: 1, k: "scaling", d: "Sans emplacement : tous les symboles gagnent leur valeur de base, définitivement, puis restock (prix +1 par achat jusqu'à la fin de la deadline).", w: "Scaling permanent sans emplacement : achète-le en boucle tant que le prix reste bas." },
+  { n: "Vine's Soup", t: "S", r: "Rare", c: 3, k: "scaling", d: "5+ patterns dans un spin : double la valeur de tous les symboles jusqu'à la fin du round.", w: "Un ×2 sur tous les symboles dès 5 patterns : atteignable très tôt." },
+  { n: "Horseshoe", t: "S", r: "Commun", c: 3, k: "chance", d: "Les charmes à déclenchement aléatoire s'activent 2× plus souvent.", w: "Double la fréquence de tous tes charmes aléatoires : un multiplicateur d'effets à 3 tickets." },
+  { n: "Sacred Heart", t: "S", r: "Sacré", c: 0, k: "survie", d: "50 % de chance que le bouton rouge ne consomme pas de charge.", w: "Double virtuellement toutes tes activations à bouton rouge, pour zéro emplacement." },
+  { n: "Halo", t: "S", r: "Sacré", c: 0, k: "mult", d: "Un seul pattern dans le spin : tous les symboles adjacents deviennent ceux de ce pattern.", w: "Transforme les spins faibles en patterns massifs : un second déclencheur gratuit." },
+  { n: "Glorious Trumpet", s: 1, t: "S", r: "Chirurgie", c: "Horseshoe + Nuclear Button + Sacred Heart", k: "mult", d: "Comme Nuclear Button, plus 30 % de chance de déclencher une fois de plus à chaque activation du bouton rouge.", w: "Le bouton rouge devient une boucle : chaque activation peut en relancer une." },
+  { n: "Ra's Book", s: 1, t: "S", r: "Chirurgie", c: "Holy Bible + Ankh", k: "survie", d: "Déclenchement aléatoire 40 % : si tu vas mourir, paie intégralement ta dette et avance à la deadline suivante (3 usages).", w: "Trois annulations de mort dans la même case : la run devient beaucoup plus difficile à perdre." },
+  { n: "Booster Pack", s: 1, t: "S", r: "Chirurgie", c: "Jimbo + D20", k: "boutique", d: "Sans emplacement : fait apparaître un charme de chirurgie aléatoire dans un tiroir disponible.", w: "Génère des charmes de chirurgie sans recette : la porte d'entrée vers les ×2 permanents." },
+  { n: "Swole Cat", t: "S", r: "Légendaire", c: 3, k: "eco", d: "15+ patterns dans un spin : gagne 4× ton intérêt.", w: "Avec un build à intérêts et 15+ patterns, ça paie des deadlines entières." },
+
+  { n: "Rotated Hamsa", t: "A", r: "Commun", c: 3, k: "chance", d: "+7 Luck au dernier spin du round.", w: "Sept symboles forcés sur le spin qui compte : simple, fiable, pas cher." },
+  { n: "Clover Voucher", t: "A", r: "Commun", c: 2, k: "eco", d: "Sans emplacement : +4 tickets immédiats.", w: "Deux tickets pour quatre : achète-le à chaque apparition, sans coût d'emplacement." },
+  { n: "CloverPot", t: "A", r: "Peu commun", c: 2, k: "eco", d: "En fin de deadline : +1 ticket par tranche de X tickets possédés, X = numéro de la deadline.", w: "Revenu passif de tickets qui scale avec la run : finance tes restocks." },
+  { n: "Crowbar", t: "A", r: "Peu commun", c: 2, k: "boutique", d: "Sans emplacement : +3 restocks gratuits.", w: "Trois restocks immédiats pour trouver la pièce du build, sans emplacement." },
+  { n: "Fake Coin", t: "A", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 10 % : +1 spin et +4 Luck pour ce spin.", w: "1 ticket pour des spins et de la Luck en boucle ; le socle des builds de chance." },
+  { n: "Lost Wallet", t: "A", r: "Commun", c: 1, k: "mult", d: "Multiplicateur de patterns +1 par 15 tickets possédés.", w: "Les multiplicateurs de patterns sont rares : celui-ci monte avec ton stock de tickets." },
+  { n: "Hourglass", t: "A", r: "Rare", c: 3, k: "mult", d: "+1 alternativement au multiplicateur de symboles et de patterns à la fin de chaque deadline (-1 emplacement).", w: "Deux multiplicateurs qui montent tout seuls, à condition avoir la place." },
+  { n: "Fruit Basket", t: "A", r: "Rare", c: 4, k: "mult", d: "Les patterns à fruits se déclenchent une fois de plus (défaussé après 10 rounds).", w: "Avec Lemon/Cherry Picture et les As, c'est un multiplicateur de déclenchements stable." },
+  { n: "Dark Lotus", t: "A", r: "Légendaire", c: 3, k: "mult", d: "Multiplicateur de symboles +X, X = valeur de revente totale des charmes sur la table.", w: "Avec CloverField et un gros plateau, ça devient un multiplicateur à deux chiffres." },
+  { n: "Book of Shadows", t: "A", r: "Rare", c: 2, k: "chance", d: "+1,5 % de chance de 666 ; chaque 666 donne +3, puis +2, +1, +0 spins (reset au round).", w: "Les 666 deviennent une source de spins : un moteur à rounds gratuits." },
+  { n: "Gabihbb'h", t: "A", r: "Peu commun", c: 2, k: "mult", d: "Chaque 666 : multiplicateur de symboles ×2 jusqu'à la fin du round.", w: "Un ×2 sur tout le round à chaque 666, pour 2 tickets." },
+  { n: "Possessed Cell Phone", t: "A", r: "Rare", c: 1, k: "survie", d: "Bouton rouge : +1 spin gratuit à partir de la 3e deadline (cumulable).", w: "Des spins gratuits cumulables : le meilleur carburant de milieu de run." },
+  { n: "Naughty Dealer", t: "A", r: "Rare", c: 3, k: "eco", d: "+5 % de chance de modificateur Jeton, +1 % par spin à 7+ patterns (max 15 %).", w: "Le Jeton paie la moitié de ton intérêt par symbologie : très fort en build intérêts." },
+  { n: "Avarice", t: "A", r: "Sacré", c: 0, k: "eco", d: "+20 % de chance de modificateur Investisseur, +2 % de chance de 666.", w: "Le meilleur bonus de modificateur du jeu, et la pénalité 666 se compense ailleurs." },
+  { n: "Adam's Ribcage", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : double la valeur des patterns jusqu'à la fin du round.", w: "Un ×2 cumulable sur les patterns, sans emplacement." },
+  { n: "Ophanim Wheels", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : le spin suivant offre un jackpot (cumulable).", w: "Des jackpots empilés à volonté : la version la plus directe du gain massif." },
+  { n: "Holy Spirit", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : applique un trait aléatoire à tous les charmes de la table.", w: "Des traits en masse sur tout le plateau, gratuitement." },
+  { n: "Evil Deal", t: "A", r: "Rare", c: 50, k: "eco", d: "Double les chances de 666, mais aussi les multiplicateurs, ton intérêt et les tickets gagnés ; +2 restocks gratuits par deadline.", w: "Un doublement global, à condition de survivre aux 666 et de réunir 50 tickets." },
+  { n: "Golden Seven", t: "A", r: "Commun", c: 1, k: "scaling", d: "+30 % de chance que les Sevens soient dorés.", w: "Le Doré monte les symboles en permanence ; sur le symbole le plus cher, c'est du ×7." },
+  { n: "Ace of Hearts", t: "A", r: "Commun", c: 3, k: "scaling", d: "3+ patterns dans un spin : les fruits gagnent leur valeur de base, en permanence.", w: "Scaling permanent gratuit pour un archétype fruits, sinon un peu lent." },
+  { n: "Ace of Clubs", t: "A", r: "Commun", c: 3, k: "scaling", d: "Trèfles et cloches gagnent leur valeur de base par tranche de 3 tickets dépensés, en permanence.", w: "Tu dépenses de toute façon : le scaling vient avec les achats." },
+  { n: "Ace of Diamonds", t: "A", r: "Commun", c: 3, k: "scaling", d: "Pattern de 4+ symboles : diamants et trésors gagnent leur valeur de base, en permanence.", w: "Très fort avec Stain, qui pousse déjà les patterns à 4+ symboles." },
+  { n: "First Place Prize", s: 1, t: "A", r: "Chirurgie", c: "Consolation Prize + Midas Touch", k: "scaling", d: "Déclenchement aléatoire 40 % : tous les symboles scorés gagnent leur valeur de base, définitivement.", w: "Le scaling permanent le plus régulier du jeu, même sans bouton rouge." },
+  { n: "10 Fingers Hamsa", s: 1, t: "A", r: "Chirurgie", c: "Rotated Hamsa + Hamsa", k: "mult", d: "Les patterns se déclenchent une fois de plus pendant tout le premier round de la deadline ; +4 Luck sur tout le dernier round.", w: "Round 1 et dernier round boostés : la couverture parfaite d'une deadline." },
+  { n: "Old Ones' Sigil", s: 1, t: "A", r: "Chirurgie", c: "Necronomicon + Pentacle", k: "mult", d: "+10 % de chance de modificateur Montée, +1 % par spin à 5+ patterns (max 50 %), reset sur 666.", w: "Le modificateur Montée monte le multiplicateur de symboles : énorme si tu évites les 666." },
+  { n: "Poker Deck", s: 1, t: "A", r: "Chirurgie", c: "Les 4 As", k: "scaling", d: "Si tu scores tous les symboles de base dans un round : toutes les valeurs de symboles sont doublées, définitivement.", w: "Un ×2 permanent par round réussi : lent à démarrer, puis inarrêtable." },
+  { n: "VIP Card", s: 1, t: "A", r: "Chirurgie", c: "Dear Diary + Fidelity Card", k: "boutique", d: "Déclenchement aléatoire 40 % : chaque charme acheté a une chance de restocker son propre slot.", w: "Transforme la boutique en distributeur : plus de choix, donc de meilleurs builds." },
+  { n: "Cosmic Cat", s: 1, t: "A", r: "Chirurgie", c: "Les 3 chats", k: "eco", d: "+10 % de modificateur Investisseur, +5 % par round à 3+ patterns, et gagne ton intérêt à chaque déclenchement.", w: "Build intérêts premium : monte tout seul et paie en continu." },
+  { n: "Sin", s: 1, t: "A", r: "Chirurgie", c: "Corpse (Jambe droite) + Evil Deal", k: "eco", d: "Fin de round : double coins et tickets ; fin de deadline : remet les deux à zéro.", w: "Doublement massif, à condition de tout dépenser avant la fin de la deadline." },
+  { n: "Lust", s: 1, t: "A", r: "Chirurgie", c: "Lover 1 + Lover 2", k: "sacre", d: "999 garanti au dernier spin des 2 premiers rounds de chaque deadline ; +30 % de Revanche sur tout le dernier round.", w: "Deux 999 garantis par deadline : la porte d'entrée des charmes sacrés." },
+
+  { n: "Lucky Cat", t: "B", r: "Commun", c: 1, k: "eco", d: "3+ patterns dans un spin : gagne un montant égal à ton intérêt.", w: "1 ticket, revenu régulier en build intérêts, mais faible sans intérêt monté." },
+  { n: "Chonky Cat", t: "B", r: "Peu commun", c: 2, k: "eco", d: "7+ patterns dans un spin : gagne 2× ton intérêt.", w: "Le palier intermédiaire des chats : bon avec un plateau déjà chargé." },
+  { n: "Red Shiny Rock", t: "B", r: "Commun", c: 1, k: "chance", d: "Bouton rouge : +4 Luck au spin suivant (1 charge, se recharge à chaque round).", w: "De la Luck ciblée et pas chère, à réserver au spin qui compte." },
+  { n: "Dear Diary", t: "B", r: "Commun", c: 2, k: "boutique", d: "+1 option au téléphone.", w: "Une option de plus à chaque appel : plus de choix, donc de meilleures lignes." },
+  { n: "Super Capacitor", t: "B", r: "Peu commun", c: 4, k: "survie", d: "Après chaque spin, chaque charme à charge pleine recharge 1 charge d'un autre charme à bouton rouge.", w: "Un moteur de charges correct, mais il demande déjà un plateau de boutons rouges remplis." },
+  { n: "Dynamo", t: "B", r: "Commun", c: 2, k: "survie", d: "Déclenchement aléatoire 40 % : en fin de round, chance de rendre 1 charge à tous les charmes à bouton rouge.", w: "Bon soutien de charge pour 2 tickets, mais aléatoire." },
+  { n: "Toy Train", t: "B", r: "Commun", c: 1, k: "chance", d: "+5 Luck au spin suivant si les 2 derniers n'ont rien donné, +2 Luck par activation enchaînée après la première.", w: "1 ticket pour du rattrapage de série creuse : simple et sans risque." },
+  { n: "Ancient Coin", t: "B", r: "Commun", c: 1, k: "chance", d: "Bouton rouge : après le spin suivant, +1 spin avec +7 Luck (15 % de défausse après le 3e usage par round).", w: "Un spin et de la Luck pour 1 ticket : bon appoint de bouton rouge." },
+  { n: "Potato Battery", t: "B", r: "Rare", c: 1, k: "survie", d: "Quand 2 spins d'affilée ne rapportent rien : recharge 1 charge à tous les charmes à bouton rouge.", w: "1 ticket, mais il dépend des mauvaises séries : bon en soutien, jamais moteur." },
+  { n: "Electricity Meter", t: "B", r: "Légendaire", c: 4, k: "survie", d: "À chaque restock de la boutique : recharge 1 charge d'un charme à bouton rouge aléatoire équipé.", w: "Avec D6 ou beaucoup de restocks, l'énergie des boutons rouges devient permanente." },
+  { n: "Scratch and Hope", t: "B", r: "Légendaire", c: 5, k: "chance", d: "Le symbole le plus probable apparaît plus souvent (+1).", w: "Très fort sur un build mono-symbole, inutile sinon — et cher pour ce qu'il fait." },
+  { n: "Stonks", t: "B", r: "Commun", c: 2, k: "eco", d: "Intérêt +5 %.", w: "Petit bonus d'intérêt stable : le socle du build intérêts." },
+  { n: "Calendar", t: "B", r: "Rare", c: 3, k: "scaling", d: "Fin de deadline : multiplicateur de symboles +1 par round sauté dans cette deadline, +1.", w: "Récompense le fait de sauter des rounds : bon avec les builds qui n'ont pas besoin de spins." },
+  { n: "Little Star", t: "B", r: "Commun", c: 3, k: "chance", d: "Si le dernier spin n'a scoré aucun pattern, le suivant offre un HOR-XL au centre.", w: "Rattrape les séries creuses, mais ne remplace pas un vrai moteur." },
+  { n: "Fortune Cookie", t: "B", r: "Commun", c: 1, k: "boutique", d: "Sans emplacement : restock la boutique avec des charmes dont l'effet contient « Luck ».", w: "Un reroll ciblé gratuit : excellent pour aller chercher Fake Coin ou Rotated Hamsa." },
+  { n: "Broken Calculator", t: "B", r: "Peu commun", c: 3, k: "mult", d: "Déclenchement aléatoire 35 % : les patterns se répètent une fois de plus ce spin.", w: "Une répétition de pattern de plus, à 35 % : correct, mais aléatoire." },
+  { n: "The Collector", t: "B", r: "Légendaire", c: 3, k: "mult", d: "Multiplicateur de patterns +1 par charme avec un trait équipé.", w: "Monte avec les traits : fort, mais uniquement si tu empiles les traits." },
+  { n: "Channeler of Fortune", t: "B", r: "Peu commun", c: 3, k: "chance", d: "+7 Luck quand 5 charmes se déclenchent dans un round.", w: "De la Luck consistante, à condition d'avoir un plateau très déclencheur." },
+  { n: "Necklace", t: "B", r: "Rare", c: 1, k: "mult", d: "Un seul pattern diamants/trésors : il se déclenche 2 fois de plus, le dernier déclenchement paie double.", w: "Spécialisé mais violent sur un build diamants/trésors." },
+  { n: "CloverBell", t: "B", r: "Rare", c: 1, k: "boutique", d: "Trèfles et cloches dans le même spin : +3 restocks gratuits.", w: "Des restocks gratuits en continu sur un plateau clover/bell." },
+  { n: "Red Pepper", t: "B", r: "Commun", c: 1, k: "chance", d: "Déclenchement aléatoire 20 % : +5 Luck ce spin (défaussé après 12 activations).", w: "1 ticket pour de la Luck fréquente : le meilleur rapport des poivrons." },
+  { n: "Green Pepper", t: "B", r: "Commun", c: 2, k: "chance", d: "Déclenchement aléatoire 15 % : +7 Luck ce spin (défaussé après 9 activations).", w: "Plus de Luck que le rouge, moins souvent : très bon avec Horseshoe." },
+  { n: "Bell Pepper", t: "B", r: "Rare", c: 3, k: "chance", d: "Déclenchement aléatoire 10 % : +2 Luck par restock effectué dans la deadline.", w: "Avec beaucoup de restocks gratuits, la Luck grimpe très haut." },
+  { n: "Necronomicon", t: "B", r: "Peu commun", c: 3, k: "mult", d: "Multiplicateur de patterns +2, +3 % de chance de voir un 666.", w: "+2 de multiplicateur de patterns direct, pour 3 tickets." },
+  { n: "Holy Bible", t: "B", r: "Commun", c: 1, k: "survie", d: "Transforme un 666 en symboles normaux (50 % de défausse).", w: "1 ticket pour ne plus jamais perdre une deadline sur un 666." },
+  { n: "Baphomet", t: "B", r: "Légendaire", c: 3, k: "scaling", d: "Chaque 666 : double la valeur des patterns « Above » et « Below », en permanence.", w: "Scaling permanent sur deux patterns, mais dépend des 666." },
+  { n: "Cross", t: "B", r: "Légendaire", c: 4, k: "survie", d: "Bouton rouge : retourne la croix ; passif +0 qui monte de 1, face cachée +3 % de 666.", w: "Un multiplicateur lent, mais qui ne coûte rien à faire tourner." },
+  { n: "Rosary", t: "B", r: "Commun", c: 1, k: "survie", d: "Déclenchement aléatoire 35 % : annule un 666.", w: "Assurance anti-666 à 1 ticket, moins fiable que la Bible." },
+  { n: "Crystal Skull", t: "B", r: "Peu commun", c: 2, k: "scaling", d: "Chaque 666 : triple la valeur des diamants, trésors et sept jusqu'à la fin du round.", w: "Un ×3 sur les symboles chers à chaque 666 : très violent sur un bon plateau." },
+  { n: "Ritual Bell", t: "B", r: "Commun", c: 1, k: "boutique", d: "Chaque 666 : +3 restocks gratuits.", w: "Des restocks gratuits en pagaille si tu laisses passer les 666." },
+  { n: "Diamond Picture", t: "B", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les diamants apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Cible le symbole à forte valeur : très bon avec les modificateurs Doré." },
+  { n: "Treasure Picture", t: "B", r: "Peu commun", c: 4, k: "chance", d: "Bouton rouge : les trésors apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Même logique que Diamond Picture, sur les trésors." },
+  { n: "Seven Picture", t: "B", r: "Rare", c: 4, k: "chance", d: "Bouton rouge : les sept apparaissent 2 fois plus souvent jusqu'à la fin de la deadline.", w: "Le symbole le plus rare et le plus cher : le forcer est très rentable." },
+  { n: "Clicker", t: "B", r: "Peu commun", c: 3, k: "mult", d: "+15 % de chance que les fruits aient le modificateur Répétition.", w: "La Répétition relance les patterns : brique solide d'un build fruits." },
+  { n: "Crystal Sphere", t: "B", r: "Peu commun", c: 3, k: "mult", d: "+12 % de chance que les fruits aient le modificateur Chaîne.", w: "La Chaîne monte la valeur du pattern en permanence : bon investissement long terme." },
+  { n: "Personal Trainer", t: "B", r: "Rare", c: 3, k: "mult", d: "+25 % de modificateur Répétition, -5 % par round (défaussé à 0 %).", w: "Énorme tout de suite, mais il s'éteint : à utiliser en burst." },
+  { n: "Fortune Teller", t: "B", r: "Rare", c: 3, k: "mult", d: "+25 % de modificateur Chaîne, -5 % par round (défaussé à 0 %).", w: "Du scaling de Chaîne très rapide, sur une fenêtre courte." },
+  { n: "Golden Diamond", t: "B", r: "Commun", c: 2, k: "scaling", d: "+25 % de chance que les diamants soient dorés.", w: "Le Doré est du scaling permanent : bon sur un build diamants." },
+  { n: "Golden Treasure", t: "B", r: "Commun", c: 2, k: "scaling", d: "+25 % de chance que les trésors soient dorés.", w: "Même chose sur les trésors, à 2 tickets." },
+  { n: "Thimble", t: "B", r: "Commun", c: 2, k: "eco", d: "+20 % de chance que les trèfles aient le modificateur Ticket.", w: "Le Ticket transforme les scores en achats : moteur d'économie honnête." },
+  { n: "Iron", t: "B", r: "Commun", c: 2, k: "eco", d: "+20 % de chance que les cloches aient le modificateur Ticket.", w: "Même rôle que Thimble, sur les cloches." },
+  { n: "Wheelbarrow", t: "B", r: "Rare", c: 4, k: "eco", d: "+20 % de chance que les citrons aient le modificateur Ticket.", w: "Les citrons sont les plus fréquents : bon rendement de tickets." },
+  { n: "Shoe", t: "B", r: "Rare", c: 4, k: "eco", d: "+20 % de chance que les cerises aient le modificateur Ticket.", w: "Comme Wheelbarrow, sur les cerises." },
+  { n: "Car", t: "B", r: "Rare", c: 3, k: "eco", d: "+20 % de chance que les diamants aient le modificateur Ticket.", w: "Moins fréquent que les fruits, mais les diamants sortent souvent en pattern." },
+  { n: "Ship", t: "B", r: "Rare", c: 3, k: "eco", d: "+20 % de chance que les trésors aient le modificateur Ticket.", w: "Correct, mais les trésors restent rares." },
+  { n: "Tuba Hat", t: "B", r: "Rare", c: 3, k: "eco", d: "+20 % de chance que les sept aient le modificateur Ticket.", w: "Peu de sept, donc peu de tickets : bon uniquement sur un build sept." },
+  { n: "Ace of Spades", t: "B", r: "Commun", c: 3, k: "scaling", d: "7 charmes déclenchés : le sept gagne sa valeur de base, en permanence.", w: "Scaling permanent, mais très lent à faire déclencher." },
+  { n: "Angel's Hand", t: "B", r: "Sacré", c: 0, k: "sacre", d: "Bouton rouge : ajoute un pattern aléatoire de taille 2 jusqu'à la fin du round.", w: "Un pattern gratuit de plus par activation : utile, sans être décisif." },
+  { n: "The Blood", t: "B", r: "Sacré", c: 0, k: "sacre", d: "Fruits : +15 % de Répétition, +5 % de Batterie, 15 % de Chaîne.", w: "Un paquet de modificateurs gratuits pour un plateau fruits." },
+  { n: "The Body", t: "B", r: "Sacré", c: 0, k: "sacre", d: "Fruits : +15 % de Jeton, +15 % de Ticket, 15 % de Doré.", w: "Le pendant économique de The Blood." },
+  { n: "Sloth", t: "B", r: "Sacré", c: 0, k: "sacre", d: "Le symbole le plus probable a 20 % de chance d'avoir le modificateur Revanche.", w: "De la Revanche sur le symbole que tu vois le plus : revenu passif correct." },
+  { n: "Rage", t: "B", r: "Sacré", c: 0, k: "survie", d: "3e 666 de la deadline : +1 round.", w: "Du temps supplémentaire gratuit, mais il faut subir trois 666." },
+  { n: "Heresy", t: "B", r: "Sacré", c: 0, k: "sacre", d: "+3 % de chance de 666 ; Revanche +X % où X = 2× la chance de 666.", w: "La Revanche devient massive en fin de run, au prix des 666." },
+  { n: "Platinum Record", s: 1, t: "B", r: "Chirurgie", c: "Disc A + B + C", k: "chance", d: "Tous les 2 spins : +7 Luck, force Zig & Zag, ou +1 répétition de pattern pour ce spin.", w: "Transforme trois charmes inutiles en moteur de chance régulier." },
+  { n: "Cat Toy", s: 1, t: "B", r: "Chirurgie", c: "Cat Food + Toy Train", k: "survie", d: "3 spins consécutifs sans gain : +2 spins avec +8 Luck.", w: "Un bon rattrapage des séries creuses, sans changer la run." },
+  { n: "Mad Emperor", s: 1, t: "B", r: "Chirurgie", c: "Greedy King + Naughty Dealer + Raging Capitalist", k: "mult", d: "+10 % de chance d'appliquer un modificateur quelconque, +10 % par autre charme de chirurgie sur la table.", w: "Devient excellent sur un plateau full chirurgie, moyen sinon." },
+  { n: "Magic Potion", s: 1, t: "B", r: "Chirurgie", c: "Scratch and Hope + Expired Meds", k: "chance", d: "Le symbole le plus précieux apparaît +4, et change à chaque deadline.", w: "Une apparition massive du symbole cher : très fort, mais instable." },
+  { n: "RWD Cart", s: 1, t: "B", r: "Chirurgie", c: "Shopping Cart + Fake Coin", k: "eco", d: "Sans emplacement : double tes tickets (10 % de chance de les remettre à 0).", w: "Double ton stock de tickets gratuitement, avec un risque acceptable." },
+  { n: "Exotic Matter", s: 1, t: "B", r: "Chirurgie", c: "Electricity Meter + Potato Battery + Super Capacitor + Dynamo", k: "survie", d: "Les charmes à bouton rouge sont rechargés à bloc avant chaque spin, mais la dette double à chaque activation du bouton.", w: "Un bouton rouge illimité, au prix d'une dette qui explose : risqué." },
+
+  { n: "One Trick Pony", t: "C", r: "Rare", c: 2, k: "survie", d: "Offre 1 jackpot au round suivant, puis se défausse.", w: "Un seul jackpot pour 2 tickets et un emplacement : trop peu." },
+  { n: "Grandma's Purse", t: "C", r: "Commun", c: 2, k: "eco", d: "Intérêt +15 %, -3 % par round, défaussé quand le bonus tombe à 0.", w: "Bon burst d'intérêt au tout début, puis il s'éteint de lui-même." },
+  { n: "Pain Killers", t: "C", r: "Rare", c: 3, k: "mult", d: "Si un seul pattern apparaît : ses symboles deviennent le symbole le plus précieux.", w: "Dépend d'un spin raté pour produire son effet." },
+  { n: "Nose", t: "D", r: "Peu commun", c: 3, k: "chance", d: "Après 3 spins sans pattern 5+, le suivant force « Above » ou « Below ».", w: "Trop conditionnel pour 3 tickets." },
+  { n: "Eye Jar", t: "C", r: "Rare", c: 2, k: "chance", d: "Après 3 spins avec diamants, trésors ou sept : le suivant offre le pattern « Eye ».", w: "Un pattern garanti toutes les 3 spins, mais uniquement sur ces symboles." },
+  { n: "Voicemail", t: "D", r: "Rare", c: 2, k: "mult", d: "Multiplicateur +1 par reroll de téléphone effectué dans la run.", w: "Il faut reroll souvent pour un gain médiocre." },
+  { n: "Ring Bell", t: "C", r: "Commun", c: 2, k: "mult", d: "Multiplicateur permanent +1 (cumulable).", w: "+1 pour 2 tickets : correct en tout début de run, jamais décisif." },
+  { n: "Disc A", t: "D", r: "Commun", c: 1, k: "mult", d: "Tous les 7 spins : les patterns se répètent une fois de plus.", w: "Une fois tous les 7 spins : trop rare pour un emplacement." },
+  { n: "Disc B", t: "D", r: "Commun", c: 1, k: "chance", d: "Tous les 7 spins : +7 Luck.", w: "+7 Luck tous les 7 spins : négligeable face à un vrai charme de Luck." },
+  { n: "Disc C", t: "D", r: "Commun", c: 1, k: "chance", d: "Tous les 7 spins : force les patterns Zig & Zag.", w: "Un pattern faible une fois par 7 spins." },
+  { n: "Steam Locomotive", t: "C", r: "Rare", c: 2, k: "scaling", d: "Si les 3 derniers spins n'ont rien donné : tous les symboles gagnent leur valeur de base, en permanence.", w: "Punit les bonnes séries : à réserver aux builds « bad luck »." },
+  { n: "Diesel Locomotive", t: "C", r: "Rare", c: 2, k: "scaling", d: "Si les 3 derniers spins n'ont rien donné : tous les patterns gagnent leur valeur de base, en permanence.", w: "Même problème que la vapeur, sur les patterns." },
+  { n: "CloverField", t: "B", r: "Peu commun", c: 3, k: "boutique", d: "Valeur de revente de tous les charmes +1 en fin de round.", w: "Alimente Dark Lotus, mais ne produit rien tout seul." },
+  { n: "Abstract Painting", t: "C", r: "Rare", c: 2, k: "scaling", d: "Pattern de 5+ symboles : double la valeur des patterns jusqu'à la fin du round.", w: "Stain fait presque la même chose pour 1 ticket et sans condition de 5." },
+  { n: "Pareidolia", t: "D", r: "Rare", c: 2, k: "scaling", d: "Pattern « Eye » seul dans un spin : double la valeur de tous les patterns, en permanence.", w: "Il faut littéralement ne scorer que l'Œil : dissonant avec tout build." },
+  { n: "7 Sins Stone", t: "C", r: "Légendaire", c: 2, k: "chance", d: "7 « sept » dans un seul spin : ils deviennent tous dorés (×7).", w: "Le spin parfait, une fois par lune." },
+  { n: "Rotten Pepper", t: "C", r: "Rare", c: 2, k: "chance", d: "Déclenchement aléatoire 10 % : +3 Luck par spin à 3+ patterns jusqu'à la fin de la deadline.", w: "Monte lentement, mais peut finir haut sur une longue deadline." },
+  { n: "Golden Pepper", t: "C", r: "Rare", c: 2, k: "chance", d: "+4 Luck par round sauté à la deadline précédente.", w: "Récompense les sauts de rounds : niche." },
+  { n: "Demon's Horn", t: "C", r: "Peu commun", c: 2, k: "chance", d: "Chaque 666 : +10 Luck au spin suivant du même round.", w: "Dépend entièrement des 666." },
+  { n: "Magical Tomato", t: "C", r: "Rare", c: 3, k: "mult", d: "Chaque 666 : les patterns à fruits se déclenchent une fois de plus jusqu'à la fin du round.", w: "Bon sur fruits + 666, sinon inerte." },
+  { n: "Chastity Belt", t: "C", r: "Rare", c: 3, k: "mult", d: "Multiplicateur de patterns +1 par appel rouge auquel tu n'as pas répondu.", w: "Il faut refuser les appels rouges toute la run : build très particulier." },
+  { n: "Photo Book", t: "C", r: "Commun", c: 1, k: "boutique", d: "Sans emplacement : restock la boutique avec des images de symboles.", w: "Un reroll ciblé gratis, mais les images sont rarement le cœur du build." },
+  { n: "Lemon Picture", t: "C", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les citrons apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Le citron est le symbole le moins cher : forcer son apparition n'aide pas." },
+  { n: "Cherry Picture", t: "C", r: "Commun", c: 2, k: "chance", d: "Bouton rouge : les cerises apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Même problème que le citron." },
+  { n: "Clover Picture", t: "C", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les trèfles apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Correct sur un build clover, faible partout ailleurs." },
+  { n: "Bell Picture", t: "C", r: "Peu commun", c: 3, k: "chance", d: "Bouton rouge : les cloches apparaissent +2 plus souvent jusqu'à la fin de la deadline.", w: "Correct sur un build cloches, faible partout ailleurs." },
+  { n: "AA Batteries", t: "C", r: "Rare", c: 3, k: "mult", d: "+6 % de chance que les fruits aient le modificateur Batterie.", w: "La Batterie redonne des charges : effet de soutien marginal." },
+  { n: "Electrician", t: "C", r: "Rare", c: 3, k: "mult", d: "+5 % de modificateur Batterie, -1 % par round (défaussé à 0 %).", w: "Un bonus qui s'éteint, et faible en plus." },
+  { n: "Golden Lemon", t: "C", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les citrons soient dorés.", w: "Le Doré sur le symbole le moins cher : mauvais rendement." },
+  { n: "Golden Cherry", t: "C", r: "Rare", c: 3, k: "scaling", d: "+20 % de chance que les cerises soient dorées.", w: "Idem, sur les cerises." },
+  { n: "Golden Clover", t: "C", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les trèfles soient dorés.", w: "Correct si tu joues clover, sinon moyen." },
+  { n: "Golden Bell", t: "C", r: "Peu commun", c: 3, k: "scaling", d: "+20 % de chance que les cloches soient dorées.", w: "Correct si tu joues cloches, sinon moyen." },
+  { n: "Bricks", t: "C", r: "Commun", c: 1, k: "eco", d: "+20 % de chance que les citrons aient le modificateur Jeton.", w: "Le Jeton paie ton intérêt : bon uniquement en build intérêts." },
+  { n: "Wood", t: "C", r: "Commun", c: 1, k: "eco", d: "+20 % de chance que les cerises aient le modificateur Jeton.", w: "Même chose sur les cerises." },
+  { n: "Sheep", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+15 % de chance que les trèfles aient le modificateur Jeton.", w: "Intérêt uniquement : faible sans build intérêts." },
+  { n: "Wheat", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+15 % de chance que les cloches aient le modificateur Jeton.", w: "Intérêt uniquement : faible sans build intérêts." },
+  { n: "Stone", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+10 % de chance que les diamants aient le modificateur Jeton.", w: "Trop rare pour un intérêt fiable." },
+  { n: "Harbor", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+10 % de chance que les trésors aient le modificateur Jeton.", w: "Trop rare pour un intérêt fiable." },
+  { n: "Thief", t: "C", r: "Peu commun", c: 2, k: "eco", d: "+10 % de chance que les sept aient le modificateur Jeton.", w: "Trop rare pour un intérêt fiable." },
+  { n: "D4", t: "C", r: "Commun", c: 2, k: "chance", d: "Déclenchement aléatoire 30 % : relance les symboles qui ne sont pas dans un pattern.", w: "Un reroll partiel aléatoire : amusant, pas fiable." },
+  { n: "Jimbo", t: "C", r: "Rare", c: 5, k: "boutique", d: "Effet généré aléatoirement à l'achat.", w: "5 tickets pour une surprise : loterie." },
+  { n: "Lover 1", t: "C", r: "Sacré", c: 0, k: "sacre", d: "+5 % de chance que les symboles aient le modificateur Revanche.", w: "Un petit bonus de Revanche, gratuit en emplacement." },
+  { n: "Lover 2", t: "C", r: "Sacré", c: 0, k: "sacre", d: "+3 % de chance de voir un 666.", w: "Uniquement utile pour débloquer les builds 666." },
+  { n: "Gluttony", t: "C", r: "Sacré", c: 0, k: "sacre", d: "Charme défaussé par un effet : gagne les coins perdus au 666 dans la run.", w: "Récupère les pertes du 666, mais il faut déjà en avoir perdu." },
+  { n: "Violence", t: "C", r: "Sacré", c: 0, k: "sacre", d: "+5 % de Revanche ; les Revanches paient double.", w: "Double un revenu déjà marginal." },
+  { n: "Treachery", t: "C", r: "Sacré", c: 0, k: "sacre", d: "Déclenchement aléatoire 40 % : tous les modificateurs deviennent Revanche.", w: "Détruit tes modificateurs utiles pour de la Revanche." },
+  { n: "Amalgama", s: 1, t: "C", r: "Chirurgie", c: "Personal Trainer + Electrician + Fortune Teller", k: "mult", d: "+30 % de chances que tous les symboles aient le modificateur Copie, -1 % par round (défaussé à 0 %).", w: "Le Copie est fort, mais la recette coûte trois charmes et le bonus s'éteint." },
+  { n: "Black Pepper", s: 1, t: "C", r: "Chirurgie", c: "Red Pepper + Green Pepper", k: "chance", d: "Déclenchement aléatoire 7 % : +3 Luck jusqu'à la fin du round.", w: "Les deux poivrons séparés font mieux que leur fusion." },
+  { n: "Black Hole", s: 1, t: "C", r: "Chirurgie", c: "Abyssu + Barathrum + Vorago", k: "boutique", d: "À la défausse : fait réapparaître les charmes de la dernière chirurgie dans les tiroirs.", w: "Trois charmes inutiles pour récupérer des charmes déjà sacrifiés." },
+  { n: "Sacrifice", s: 1, t: "C", r: "Chirurgie", c: "Corpse (Bras gauche) + Cross", k: "survie", d: "Bouton rouge : termine le round ; +1 multiplicateur par spin sacrifié, -1 par spin déjà joué.", w: "Il faut activer le bouton rouge avant tout spin pour que ça vaille quelque chose." },
+  { n: "Resurrection", s: 1, t: "C", r: "Chirurgie", c: "Corpse (Bras droit) + Ankh", k: "boutique", d: "Les charmes défaussés réapparaissent dans les restocks suivants.", w: "Utile seulement si tu défausses beaucoup, et jamais immédiat." },
+  { n: "Apocalypse", s: 1, t: "C", r: "Chirurgie", c: "Sacrifice + Resurrection + Sin + Eternal Rest", k: "piege", d: "Mort immédiate, puis nouvelle run avec les mêmes charmes remis à zéro.", w: "C'est une fin de partie déguisée : quatre charmes pour relancer la run." },
+
+  { n: "Abyssu", t: "D", r: "Rare", c: 3, k: "boutique", d: "Bannit un charme « sans emplacement » acheté ; le rend et l'active en se défaussant.", w: "3 tickets pour un comportement de banque bizarre : tu perds l'accès à de bons charmes." },
+  { n: "Vorago", t: "D", r: "Rare", c: 4, k: "boutique", d: "Bannit un charme défaussé ; le fait réapparaître équipé quand Vorago est défaussé.", w: "Ne produit rien : il ne fait que récupérer ce que tu as jeté." },
+  { n: "Barathrum", t: "D", r: "Rare", c: 6, k: "boutique", d: "Bannit une capacité de téléphone ; la rejoue quand Barathrum est défaussé.", w: "6 tickets pour rejouer un appel : très cher pour l'effet." },
+  { n: "D20", t: "D", r: "Rare", c: 5, k: "boutique", d: "Remplace tous les charmes des tiroirs par des aléatoires à chaque fin de round.", w: "Détruit ta préparation de tiroirs : actif nuisible." },
+  { n: "Limbo", t: "D", r: "Sacré", c: 0, k: "piege", d: "Bouton rouge : +10 % d'intérêt jusqu'à la fin de la deadline, mais la dette augmente de 100 à 500 %, définitivement.", w: "La dette ne redescend jamais : c'est une dette que tu paies à chaque deadline suivante." },
+  { n: "Skull", t: "D", r: "Commun", c: 1, k: "sacre", d: "Sur la machine, indéfusable : +1 charme gratuit par pièce de cadavre à chaque deadline, +5 % de dette.", w: "+5 % de dette pour des charmes aléatoires : médiocre, mais mène aux pièces de cadavre." },
+  { n: "Eternal Rest", s: 1, t: "D", r: "Chirurgie", c: "Corpse (Jambe gauche) + Weird Clock", k: "boutique", d: "Bannit de la boutique tous les charmes qui ne sont pas dans une recette de chirurgie.", w: "Tu perds tout le magasin normal : la seule recette où ça a du sens est Apocalypse." },
+
+  { n: "Corpse (Left Arm)", t: "E", r: "Sacré", c: 0, k: "sacre", d: "Sur la machine, indéfusable, +5 % de dette ; défaussée si elle termine une deadline au tiroir.", w: "Zéro effet positif, un malus permanent, et un emplacement bloqué : uniquement pour débloquer la fin." },
+  { n: "Corpse (Right Arm)", t: "E", r: "Sacré", c: 0, k: "sacre", d: "Idem : +5 % de dette, indéfusable, malus permanent.", w: "Même verdict : pièce de puzzle, pas de build." },
+  { n: "Corpse (Left Leg)", t: "E", r: "Sacré", c: 0, k: "sacre", d: "Idem : +5 % de dette, indéfusable, malus permanent.", w: "Même verdict : pièce de puzzle, pas de build." },
+  { n: "Corpse (Right Leg)", t: "E", r: "Sacré", c: 0, k: "sacre", d: "Idem : +5 % de dette, indéfusable, malus permanent.", w: "Même verdict : pièce de puzzle, pas de build." },
+
+  { n: "Expired Meds", t: "F", r: "Peu commun", c: 1, k: "piege", d: "Force à 0 % la chance d'apparaître du symbole le plus précieux.", w: "Tu supprimes ton meilleur symbole : c'est un sabotage pur, sauf recette de Magic Potion." },
+  { n: "Depression", t: "F", r: "Légendaire", c: 1, k: "piege", d: "Supprime toute la Luck spontanée de la machine (la Luck des charmes reste).", w: "Tu désactives la principale source de Luck du jeu : à ne prendre que pour farmer les charmes « bad luck »." },
+  { n: "Fraud", t: "F", r: "Sacré", c: 0, k: "piege", d: "Les charmes coûtent 2× plus cher, les restocks moitié prix ; défaussé si mis au tiroir.", w: "Tu doubles le prix de tout ce que tu achètes, pour un gain qui ne compense jamais." },
+  { n: "Sardines", t: "F", r: "Légendaire", c: 1, k: "boutique", d: "Valeur de revente doublée. Charme blague ajouté après une suggestion de commentaire.", w: "Aucun effet en jeu : c'est une blague des développeurs, à revendre ou à fusionner en Beach Hotel." }
+];
+
+const tierState = { cat: "all", query: "" };
+
+function charmHaystack(charm) {
+  return (charm.n + " " + charm.d + " " + (charm.w || "") + " " + charm.r + " " + charm.t + " " + (TIER_CAT[charm.k] || "")).toLowerCase();
+}
+
+function renderTierList() {
+  const board = $("#tierBoard");
+  if (!board) return;
+  const query = tierState.query.toLowerCase();
+  const words = query.split(/\s+/).filter(Boolean);
+  const list = CHARMS.filter((charm) => {
+    if (tierState.cat === "chirurgie") { if (!charm.s) return false; }
+    else if (tierState.cat !== "all" && charm.k !== tierState.cat) return false;
+    if (!words.length) return true;
+    const hay = charmHaystack(charm);
+    return words.every((word) => hay.indexOf(word) >= 0);
+  });
+
+  const total = $("#tierTotal");
+  if (total) {
+    total.innerHTML = '<span><strong>' + list.length + '</strong> charme(s) affiché(s) sur <strong>' + CHARMS.length + '</strong></span>' +
+      '<span class="sep">·</span><span>SSS → F</span><span class="sep">·</span><span>' + (tierState.cat === "all" ? "Toutes catégories" : escapeHtml(TIER_CAT[tierState.cat] || "Chirurgie")) + '</span>';
+  }
+
+  board.innerHTML = TIER_META.map((meta) => {
+    const rows = list.filter((charm) => charm.t === meta.key).sort((a, b) => a.n.localeCompare(b.n, "fr"));
+    return '<div class="tier-row" data-tier="' + meta.key + '">' +
+      '<div class="tier-label"><span class="t-letter">' + meta.key + '</span><span class="t-count">' + rows.length + ' charme' + (rows.length > 1 ? 's' : '') + '</span></div>' +
+      '<div class="tier-chips">' +
+        (rows.length
+          ? rows.map((charm) =>
+              '<button class="tier-charm" type="button" data-charm="' + escapeHtml(charm.n) + '" title="' + escapeHtml(charm.d) + '">' +
+                '<span class="dot"></span>' + escapeHtml(charm.n) +
+                (charm.c !== undefined && charm.c !== "" && !charm.s ? ' <span class="tc">' + escapeHtml(String(charm.c)) + '◆</span>' : '') +
+              '</button>'
+            ).join("")
+          : '<span class="tier-empty">Aucun charme de ce palier dans ce filtre.</span>') +
+      '</div></div>';
+  }).join("");
+}
+
+function openCharm(name) {
+  const charm = CHARMS.filter((entry) => entry.n === name)[0];
+  if (!charm) return;
+  const tierIndex = TIER_META.map((m) => m.key).indexOf(charm.t);
+  const tierDesc = tierIndex >= 0 ? TIER_META[tierIndex].desc : "";
+  $("#itemModalTitle").textContent = charm.n;
+  $("#itemModalBody").innerHTML = '' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+      '<span class="tier-badge" style="font-weight:900;color:#0A0A0C;background:' + (charm.t === "SSS" ? "#E6B34A" : charm.t === "SS" ? "#FF2A36" : charm.t === "S" ? "#FF7A3D" : charm.t === "A" ? "#B078FF" : charm.t === "B" ? "#5AA9FF" : charm.t === "C" ? "#3FBF7F" : charm.t === "D" ? "#9A9AAA" : charm.t === "E" ? "#6E6E7C" : "#7E3038") + ';padding:2px 8px;border-radius:2px;font-size:.72rem;letter-spacing:.08em;">' + charm.t + '</span>' +
+      '<span class="tag">' + escapeHtml(charm.r) + '</span>' +
+      (charm.s ? '<span class="tag">Chirurgie</span>' : '<span class="tag">' + escapeHtml(String(charm.c)) + ' ticket' + (charm.c > 1 ? 's' : '') + '</span>') +
+      '<span class="tag">' + escapeHtml(TIER_CAT[charm.k] || charm.k) + '</span>' +
+    '</div>' +
+    '<p style="font-size:.86rem;color:#c4c4d0;">' + escapeHtml(charm.d) + '</p>' +
+    (charm.s ? '<div class="hint" style="margin-bottom:10px;">Recette de chirurgie : ' + escapeHtml(String(charm.c)) + '</div>' : '') +
+    '<div class="card-title" style="margin-top:6px;">Verdict ' + charm.t + '</div>' +
+    '<div class="combo-list">' +
+      '<div class="combo-row"><span class="rank">' + charm.t + '</span><span>' + escapeHtml(tierDesc) + '</span></div>' +
+      '<div class="combo-row"><span class="rank">!</span><span>' + escapeHtml(charm.w || "Aucun verdict détaillé pour ce charme.") + '</span></div>' +
+    '</div>' +
+    '<div class="notice neutral" style="margin-top:14px;">Effet et coût issus du CloverPit Wiki (version courante). Le rang SSS → F est une appréciation de build, pas une donnée du jeu.</div>';
+  openModal("itemModal");
+}
+
+function renderTierLegend() {
+  const host = $("#tierLegend");
+  if (!host) return;
+  host.innerHTML = TIER_META.map((meta) =>
+    '<div class="combo-row"><span class="rank">' + meta.key + '</span><span>' + escapeHtml(meta.desc) + '</span></div>'
+  ).join("") +
+    '<div class="combo-row"><span class="rank">i</span><span><strong>Notes de méthode</strong> — classement pensé pour des runs de dette standard (survie puis scaling), pas pour du speedrun ni pour le 100 % collection. Cinq charmes non implémentés dans le jeu (All In, Steps Counter, Wolf, l\'ancien Garbage et l\'ancien Black Pepper) ne sont donc pas classés ici.</span></div>';
+}
+
+/* ============================================================
    5. INDEXEDDB (handles File System Access + override persistant)
    ============================================================ */
 const IDB_NAME = "clovertool-db";
@@ -2563,22 +2907,22 @@ function renderUpdateLog() {
   }).join("");
 }
 
-/* Configuration GitHub par défaut, surchargée par les champs de Paramètres.
-   Le dépôt est public : la lecture des fichiers ne nécessite aucun token.
-   Un token ne sert qu'à élever le quota (60 → 5000 req/h) ou si le dépôt
-   devient privé. */
-const DEFAULT_GH_CONFIG = { user: "RxZen-EXP", repo: "CloverTool", folder: "", branch: "main" };
+/* Source de mise à jour figée dans le code : identique sur tous les appareils,
+   aucun réglage à saisir dans l'application. Le dépôt est public, donc la
+   lecture anonyme de l'API GitHub suffit (60 requêtes/heure par adresse IP).
+   Aucun token n'est écrit ici : ce fichier est distribué publiquement, un token
+   embarqué serait lisible par n'importe qui. S'il fallait un jour accéder à un
+   dépôt privé, le token devrait être injecté au build (window.GITHUB_TOKEN,
+   balise meta ou bridge natif), jamais commité dans index.html. */
+const GH_CONFIG = Object.freeze({
+  user: "RxZen-EXP",
+  repo: "CloverTool",
+  folder: "",
+  branch: "main"
+});
 
 function getGhConfig() {
-  const stored = Store.get(LS.GH, {}) || {};
-  const hasFolder = stored.folder !== undefined && stored.folder !== null;
-  return {
-    user: String(stored.user || DEFAULT_GH_CONFIG.user).trim(),
-    repo: String(stored.repo || DEFAULT_GH_CONFIG.repo).trim(),
-    folder: String(hasFolder ? stored.folder : DEFAULT_GH_CONFIG.folder).trim(),
-    branch: String(stored.branch || DEFAULT_GH_CONFIG.branch).trim(),
-    token: String(stored.token || "").trim()
-  };
+  return { user: GH_CONFIG.user, repo: GH_CONFIG.repo, folder: GH_CONFIG.folder, branch: GH_CONFIG.branch };
 }
 
 function isGhConfigured(cfg) {
@@ -2607,8 +2951,6 @@ async function resolveGithubToken() {
       if (injectedNative && String(injectedNative).trim()) return { token: String(injectedNative).trim(), source: "resource native" };
     }
   } catch (err) { /* bridge absent */ }
-  const cfg = getGhConfig();
-  if (cfg.token) return { token: cfg.token, source: "stockage local" };
   return { token: "", source: "aucun token" };
 }
 
@@ -3600,33 +3942,6 @@ function onAiProviderChange() {
 /* ============================================================
    10. PARAMÈTRES / STOCKAGE
    ============================================================ */
-function fillGhFields() {
-  const cfg = getGhConfig();
-  $("#ghUser").value = cfg.user;
-  $("#ghRepo").value = cfg.repo;
-  $("#ghFolder").value = cfg.folder;
-  $("#ghBranch").value = cfg.branch || "main";
-  $("#ghToken").value = cfg.token;
-}
-
-function saveGhFields(silent) {
-  const cfg = {
-    user: String($("#ghUser").value || "").trim(),
-    repo: String($("#ghRepo").value || "").trim(),
-    folder: String($("#ghFolder").value || "").trim(),
-    branch: String($("#ghBranch").value || "main").trim(),
-    token: String($("#ghToken").value || "").trim()
-  };
-  if (!cfg.user || !cfg.repo) {
-    toast("Pseudo GitHub et dépôt sont obligatoires.", "err");
-    return false;
-  }
-  Store.set(LS.GH, cfg);
-  if (!silent) toast("Dépôt GitHub enregistré.", "ok");
-  updateEngineState();
-  return true;
-}
-
 function updateEngineState() {
   const cfg = getGhConfig();
   if (!isGhConfigured(cfg)) {
@@ -3637,26 +3952,8 @@ function updateEngineState() {
   updateEngineLabel("Source : " + cfg.user + "/" + cfg.repo + (cfg.folder ? "/" + cfg.folder : "") + " · cibles d'écriture : " + (targets.length ? targets.join(", ") : "aucune détectée"));
 }
 
-async function testGithubConnection() {
-  if (!saveGhFields(true)) return;
-  const btn = $("#btnTestGh");
-  if (btn) { btn.disabled = true; btn.textContent = "Test…"; }
-  try {
-    const remote = await fetchRemoteIndex(getGhConfig());
-    const version = extractVersion(remote.html);
-    toast("Connexion OK — version distante v" + (version || "?") + (remote.hasToken ? " (token " + remote.tokenSource + ")" : " (sans token)"), "ok", 4800);
-    logUpdate("Test connexion", "OK v" + (version || "?"));
-  } catch (err) {
-    toast("Échec : " + (err && err.message ? err.message : "erreur"), "err", 6000);
-    logUpdate("Test connexion", "échec : " + (err && err.message ? err.message : "?"));
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "Tester la connexion"; }
-    updateEngineState();
-  }
-}
-
 async function resetStoredData() {
-  const confirmed = window.confirm("Effacer toutes les données locales de CloverTool (configuration GitHub, réglages IA, cache et override de mise à jour) ?");
+  const confirmed = window.confirm("Effacer toutes les données locales de CloverTool (réglages IA, cache et copie de mise à jour) ?");
   if (!confirmed) return;
 
   Store.clearAll();
@@ -3671,7 +3968,6 @@ async function resetStoredData() {
     }
   } catch (err) { /* ignore */ }
 
-  fillGhFields();
   resetAnalysisUi();
   $("#aiProvider").value = "none";
   $("#aiKey").value = "";
@@ -3777,6 +4073,27 @@ function bindEvents() {
     if (card) openItem(card.dataset.item);
   });
 
+  /* Tier list */
+  $("#tierFilters").addEventListener("click", (event) => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    $$("#tierFilters .chip").forEach((node) => {
+      const active = node === chip;
+      node.classList.toggle("active", active);
+      node.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    tierState.cat = chip.dataset.cat;
+    renderTierList();
+  });
+  $("#tierSearch").addEventListener("input", debounce((event) => {
+    tierState.query = event.target.value.trim();
+    renderTierList();
+  }, 130));
+  $("#tierBoard").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-charm]");
+    if (chip) openCharm(chip.dataset.charm);
+  });
+
   /* Modales */
   $$("[data-close]").forEach((button) => {
     button.addEventListener("click", () => closeModal(button.dataset.close));
@@ -3828,24 +4145,7 @@ function bindEvents() {
   });
   $("#btnSaveAi").addEventListener("click", saveAiConfig);
 
-  /* Paramètres / GitHub */
-  $("#btnSaveGh").addEventListener("click", () => saveGhFields(false));
-  $("#btnTestGh").addEventListener("click", testGithubConnection);
-  $("#btnCheckUpdate").addEventListener("click", () => checkForUpdates({ manual: true }));
-  $("#btnRepairUpdate").addEventListener("click", () => {
-    if (!updateState.pendingHtml || !updateState.remoteVersion) {
-      toast("Aucune mise à jour en cache : lance une vérification.", "err");
-      return;
-    }
-    writeViaSelfStorage(updateState.pendingHtml, updateState.remoteVersion)
-      .catch(() => writeViaCacheOverride(updateState.pendingHtml, updateState.remoteVersion))
-      .then((result) => {
-        logUpdate("Override manuel", result.detail);
-        toast("Override appliqué — redémarrage…", "ok");
-        setTimeout(restartApplication, 800);
-      })
-      .catch((err) => toast("Override impossible : " + (err && err.message ? err.message : "erreur"), "err"));
-  });
+  /* Paramètres / stockage */
   $("#btnResetStorage").addEventListener("click", resetStoredData);
   $("#btnClearAI").addEventListener("click", clearAiConfig);
 
@@ -3864,7 +4164,8 @@ function bindEvents() {
 function syncVersionUi() {
   $("#headerVersion").textContent = "v" + APP_VERSION;
   $("#drawerVersion").textContent = "v" + APP_VERSION;
-  $("#settingsVersion").textContent = "v" + APP_VERSION;
+  const settingsBadge = $("#settingsVersion");
+  if (settingsBadge) settingsBadge.textContent = "v" + APP_VERSION;
   const meta = document.querySelector('meta[name="app-version"]');
   if (meta) meta.setAttribute("content", APP_VERSION);
   document.title = APP_NAME + " v" + APP_VERSION + " — Compagnon CloverPit";
@@ -3878,8 +4179,9 @@ function init() {
   renderVideos();
   renderItems();
   renderCombos();
+  renderTierList();
+  renderTierLegend();
 
-  fillGhFields();
   restoreAiConfig();
   renderLastCheck();
   renderUpdateLog();
