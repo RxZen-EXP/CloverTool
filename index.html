@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.2.1">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -1136,7 +1136,7 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.2.0</span>
+    <span class="brand-version mono" id="headerVersion">v1.2.1</span>
   </div>
 
   <button class="icon-btn" id="btnChat" type="button" aria-label="Ouvrir le chat IA CloverPit" aria-expanded="false" aria-controls="chatPanel">
@@ -1185,7 +1185,7 @@ canvas{display:block;width:100%;height:auto;}
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.2.0</span>
+      <span class="mono" id="drawerVersion">v1.2.1</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1312,7 +1312,7 @@ canvas{display:block;width:100%;height:auto;}
     <div class="page-head">
       <span class="eyebrow">Application</span>
       <h1 id="h-param">Paramètres</h1>
-      <p>Version installée, stockage local et réglages IA. La source de mise à jour est figée dans le code : rien à saisir, elle fonctionne à l'identique sur n'importe quel appareil.</p>
+      <p>Clé API du chat IA, stockage local et version installée. La source de mise à jour est figée dans le code : rien à saisir, elle fonctionne à l'identique sur n'importe quel appareil.</p>
     </div>
 
     <div class="settings-stack">
@@ -1327,10 +1327,13 @@ canvas{display:block;width:100%;height:auto;}
         </div>
         <div class="settings-row">
           <div>
-            <div class="sr-label">Réglages IA</div>
+            <div class="sr-label">Clé API &amp; modèle (chat IA)</div>
             <div class="sr-sub" id="aiStorageState">Aucun fournisseur configuré.</div>
           </div>
-          <button class="btn btn-ghost" id="btnClearAI" type="button">Effacer</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnSettingsApi" type="button">Configurer la clé API</button>
+            <button class="btn btn-ghost btn-sm" id="btnClearAI" type="button">Effacer</button>
+          </div>
         </div>
       </div>
 
@@ -1508,7 +1511,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -4025,6 +4028,7 @@ function bindEvents() {
 
   /* Chat IA CloverPit */
   $("#btnChat").addEventListener("click", () => { haptic(); openChatPanel(); });
+  $("#btnSettingsApi").addEventListener("click", openAiPanel);
   $("#btnChatClose").addEventListener("click", closeChatPanel);
   $("#chatBackdrop").addEventListener("click", closeChatPanel);
   $("#btnHomeChat").addEventListener("click", () => { haptic(); openChatPanel(); });
