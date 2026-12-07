@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.2.2">
+<meta name="app-version" content="1.3.0">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -1037,9 +1037,6 @@ canvas{display:block;width:100%;height:auto;}
 .home-search{margin-bottom:16px;}
 .home-search-row{display:flex;gap:8px;align-items:center;}
 .home-search-wrap{flex:1 1 auto;max-width:none;}
-.home-search-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:9px;font-size:.72rem;}
-.home-lock{display:inline-flex;align-items:center;gap:6px;color:#e7e7ef;font-weight:700;letter-spacing:.02em;}
-.home-lock strong{color:var(--red-hi);}
 .home-suggest{margin-top:11px;gap:6px;}
 .home-suggest .chip{font-size:.72rem;padding:5px 9px;}
 .home-results{margin-top:14px;border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:8px;}
@@ -1052,6 +1049,18 @@ canvas{display:block;width:100%;height:auto;}
 .home-hit .hit-meta{font-size:.7rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;}
 .home-hit .hit-sum{font-size:.76rem;color:#b9b9c6;}
 .home-search-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.home-status{font-size:.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.45;}
+.home-status strong{color:var(--txt);}
+.home-status.loading{color:#d8d8e2;}
+.home-status.loading::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,42,54,.25);border-top-color:var(--red-hi);animation:homeSpin .8s linear infinite;flex:0 0 auto;}
+@keyframes homeSpin{to{transform:rotate(360deg);}}
+.home-hit{text-decoration:none;}
+.home-hit .yt-thumb{flex:0 0 auto;width:104px;height:58px;object-fit:cover;border-radius:3px;background:#000;border:1px solid var(--line);}
+.home-hit .hit-body{flex:1 1 auto;}
+@media (max-width:520px){
+  .home-hit .yt-thumb{width:84px;height:47px;}
+}
+.home-lede{font-size:.88rem;color:#c9c9d6;line-height:1.55;margin:0 0 16px;}
 .home-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:20px;}
 .home-tips{display:flex;flex-direction:column;gap:9px;}
 .home-tip{display:flex;gap:9px;align-items:flex-start;font-size:.82rem;color:#c9c9d6;line-height:1.45;}
@@ -1150,7 +1159,7 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.2.2</span>
+    <span class="brand-version mono" id="headerVersion">v1.3.0</span>
   </div>
 
   <div class="header-actions">
@@ -1201,7 +1210,7 @@ canvas{display:block;width:100%;height:auto;}
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.2.2</span>
+      <span class="mono" id="drawerVersion">v1.3.0</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1213,25 +1222,18 @@ canvas{display:block;width:100%;height:auto;}
 
   <!-- ---------- ACCUEIL ---------- -->
   <section class="view" id="view-accueil" aria-labelledby="h-accueil">
-    <div class="page-head">
-      <span class="eyebrow">Hub CloverPit</span>
-      <h1 id="h-accueil">Survis à la dette. Brise la machine.</h1>
-      <p id="homeIntro">Chargement du briefing…</p>
-    </div>
+    <h1 id="h-accueil" class="sr-only">Accueil</h1>
+    <p class="home-lede" id="homeIntro">Chargement du briefing…</p>
 
-    <!-- Recherche dédiée : périmètre CloverPit verrouillé -->
+    <!-- Recherche YouTube par IA -->
     <div class="card card-pad home-search">
       <form id="homeSearchForm" role="search" autocomplete="off">
         <div class="home-search-row">
           <div class="search-wrap home-search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="homeSearch" placeholder="Comment gagner une run avec les trèfles…" aria-label="Rechercher du contenu CloverPit" autocomplete="off">
+            <input type="search" id="homeSearch" placeholder="Cherche une vidéo CloverPit sur YouTube…" aria-label="Chercher des vidéos CloverPit sur YouTube" autocomplete="off">
           </div>
           <button class="btn btn-primary" id="btnHomeSearch" type="submit">Chercher</button>
-        </div>
-        <div class="home-search-foot">
-          <span class="home-lock"><span aria-hidden="true">🔒</span> Périmètre verrouillé&nbsp;: <strong>CloverPit</strong></span>
-          <span class="muted">Résultats FR&nbsp;/&nbsp;EN uniquement — jamais d'autre jeu, jamais d'autre langue.</span>
         </div>
         <div class="chips home-suggest" id="homeSuggest"></div>
       </form>
@@ -1328,7 +1330,7 @@ canvas{display:block;width:100%;height:auto;}
     <div class="page-head">
       <span class="eyebrow">Application</span>
       <h1 id="h-param">Paramètres</h1>
-      <p>Clé API du chat IA, stockage local et version installée. La source de mise à jour est figée dans le code : rien à saisir, elle fonctionne à l'identique sur n'importe quel appareil.</p>
+      <p>Clé API du chat IA et de la recherche YouTube, stockage local et version installée.</p>
     </div>
 
     <div class="settings-stack">
@@ -1337,7 +1339,7 @@ canvas{display:block;width:100%;height:auto;}
         <div class="settings-row">
           <div>
             <div class="sr-label">Cache &amp; configuration</div>
-            <div class="sr-sub">Efface localStorage, Cache Storage de l'app et l'override de mise à jour.</div>
+            <div class="sr-sub">Efface les réglages et le cache enregistrés sur cet appareil.</div>
           </div>
           <button class="btn btn-danger" id="btnResetStorage" type="button">Réinitialiser</button>
         </div>
@@ -1356,8 +1358,8 @@ canvas{display:block;width:100%;height:auto;}
       <div class="card card-pad">
         <div class="card-title">À propos</div>
         <p class="muted" style="font-size:.82rem;margin:0;">
-          CloverTool est un compagnon non officiel pour CloverPit. Application 100 % locale : un seul fichier
-          <span class="mono">index.html</span>, aucune dépendance bloquante, aucun appel réseau hors GitHub et fournisseurs IA configurés par toi.
+          CloverTool est un compagnon non officiel pour CloverPit : tier list des charmes, vidéos YouTube,
+          chat IA et réglages conservés sur ton appareil.
         </p>
       </div>
     </div>
@@ -1484,8 +1486,7 @@ canvas{display:block;width:100%;height:auto;}
     </div>
 
     <div class="notice neutral">
-      L'analyse envoie une micro-requête (« ping ») à chaque modèle listé par le fournisseur, puis ne conserve que ceux qui répondent
-      en HTTP 200. Les modèles obsolètes, non débloqués ou en erreur sont écartés automatiquement.
+      L'app teste chaque modèle du fournisseur et ne garde que ceux qui répondent correctement.
     </div>
   </div>
 </aside>
@@ -1527,7 +1528,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.2.2";
+const APP_VERSION = "1.3.0";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -1999,9 +2000,9 @@ function openVideo(id) {
 
 
 /* ============================================================
-   3 bis. ACCUEIL DYNAMIQUE + RECHERCHE VERROUILLÉE CLOVERPIT
+   3 bis. ACCUEIL DYNAMIQUE + RECHERCHE YOUTUBE PAR IA
    Contenu régénéré à chaque chargement : briefing, tips,
-   anecdote et sélection vidéo aléatoire.
+   anecdote, sélection vidéo aléatoire et recherche YouTube.
    ============================================================ */
 
 /** Tirage aléatoire sans remise (Fisher-Yates sur copie). */
@@ -2020,6 +2021,9 @@ function pickVideoSample(list, count) {
   const shuffled = pickRandom(list, list.length);
   return shuffled.slice(0, Math.min(count, list.length));
 }
+
+/* Jeton de requete : une reponse tardive ne remplace jamais une recherche plus recente. */
+const homeSearchState = { token: 0 };
 
 const HOME_INTROS = [
   "CloverPit est un roguelike de machine à sous : chaque tour, la dette grimpe et la machine doit la rembourser avant la deadline. Tout CloverTool est là pour ça — vidéos vérifiées, tier list des 201 charmes et une experte IA pour trancher tes décisions.",
@@ -2115,62 +2119,124 @@ function renderHomeSuggestions() {
   ).join("");
 }
 
-/** Normalise une chaîne pour la recherche (minuscules, sans accents ni ponctuation). */
-function normalizeSearch(value) {
-  return String(value == null ? "" : value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/clover\s*pit|cloverpit/g, " ")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+/* ---------- Recherche YouTube par IA ---------- */
+
+/** Extrait l'identifiant d'une URL YouTube (watch, shorts, live, youtu.be, embed). */
+function youtubeVideoId(value) {
+  const match = String(value == null ? "" : value).match(
+    /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+  );
+  return match ? match[1] : "";
 }
 
-function videoHaystack(video) {
-  return normalizeSearch([
-    video.title, video.channel, video.category, video.summary, (video.points || []).join(" ")
-  ].join(" "));
-}
-
-/**
- * URL YouTube verrouillée sur CloverPit : le mot-clé est toujours ajouté,
- * même si l'utilisateur ne l'a pas tapé. Filtre « Vidéo » + interface FR/EN.
- */
-function youtubeScopedUrl(rawQuery, lang) {
+/** Recherche YouTube classique : CloverPit est toujours ajouté à la requête. */
+function youtubeSearchUrl(rawQuery) {
   const cleaned = String(rawQuery == null ? "" : rawQuery).replace(/clover\s*pit/gi, " ").replace(/\s+/g, " ").trim();
   const query = (cleaned ? cleaned + " " : "") + "CloverPit";
-  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) +
-    "&sp=EgIQAQ%3D%3D&hl=" + (lang === "en" ? "en" : "fr");
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) + "&sp=EgIQAQ%3D%3D";
 }
 
-/**
- * Recherche dans le catalogue CloverPit (FR/EN uniquement).
- * Score par mot : titre > chaîne/catégorie > résumé/points.
- * Un mot suffit pour proposer un résultat : pas de liste vide.
- */
-function searchVideos(query) {
-  const words = normalizeSearch(query).split(" ").filter(Boolean);
-  if (!words.length) return [];
-  const scored = [];
-  VIDEOS.forEach((video) => {
-    const title = normalizeSearch(video.title);
-    const meta = normalizeSearch(video.channel + " " + video.category);
-    const body = normalizeSearch(video.summary + " " + (video.points || []).join(" "));
-    let score = 0;
-    words.forEach((word) => {
-      if (title.indexOf(word) >= 0) score += 4;
-      else if (meta.indexOf(word) >= 0) score += 2;
-      else if (body.indexOf(word) >= 0) score += 1;
+/** Consigne envoyée au modèle : il propose des vidéos, l'app les vérifie ensuite. */
+function videoSearchPrompt(query) {
+  return [
+    "Tu es une curatrice YouTube spécialisée sur le jeu CloverPit.",
+    "L'utilisateur cherche : « " + query + " ».",
+    "Liste jusqu'à 6 vidéos YouTube RÉELLES et pertinentes sur CloverPit (guides, builds, tips, let's play, tier list, actualités).",
+    "Règles :",
+    "- uniquement des vidéos qui existent déjà sur YouTube et qui parlent de CloverPit ;",
+    "- jamais un autre jeu, jamais une vidéo inventée ;",
+    "- l'URL doit être https://www.youtube.com/watch?v=XXXXXXXXXXX ou https://youtu.be/XXXXXXXXXXX (11 caractères) ;",
+    "- si tu n'es pas certain qu'une vidéo existe, ne la mets pas.",
+    "Réponds UNIQUEMENT par un tableau JSON, sans texte autour :",
+    '[{"titre":"...","chaine":"...","url":"https://www.youtube.com/watch?v=...","pourquoi":"une phrase courte"}]'
+  ].join("\n");
+}
+
+/** Extrait la liste de vidéos d'une réponse modèle (JSON, avec repli texte). */
+function parseVideoList(text) {
+  const raw = String(text == null ? "" : text);
+  let rows = [];
+  const start = raw.indexOf("[");
+  const end = raw.lastIndexOf("]");
+  if (start >= 0 && end > start) {
+    try {
+      const parsed = JSON.parse(raw.slice(start, end + 1));
+      if (Array.isArray(parsed)) rows = parsed;
+    } catch (err) { rows = []; }
+  }
+  if (!rows.length) {
+    raw.split(/\r?\n/).forEach((line) => {
+      if (!youtubeVideoId(line)) return;
+      const label = line.replace(/https?:\/\/\S+/g, "").replace(/^[\s\-*•\d.)]+/, "").trim();
+      rows.push({ url: line, titre: label, chaine: "" });
     });
-    if (score > 0) scored.push({ video: video, score: score });
+  }
+  const seen = {};
+  return rows.map((item) => ({
+    id: youtubeVideoId(item && item.url),
+    title: String((item && (item.titre || item.title)) || "").trim(),
+    channel: String((item && (item.chaine || item.channel)) || "").trim(),
+    url: String((item && item.url) || "").trim(),
+    why: String((item && (item.pourquoi || item.why)) || "").trim()
+  })).filter((item) => {
+    if (!item.id || seen[item.id]) return false;
+    seen[item.id] = true;
+    return true;
   });
-  scored.sort((a, b) => b.score - a.score);
-  return scored.map((entry) => entry.video);
 }
 
-/** Recherche de l'accueil : résultats locaux cliquables + liens YouTube cadrés. */
-function runHomeSearch(rawQuery) {
+/** Vérifie une vidéo via oEmbed YouTube : titre et chaîne réels, 404 écartés. */
+async function verifyYoutubeVideo(video) {
+  if (!video.id) return null;
+  const endpoint = "https://www.youtube.com/oembed?url=" +
+    encodeURIComponent("https://www.youtube.com/watch?v=" + video.id) + "&format=json";
+  const response = await httpRequest(endpoint, { method: "GET" }, 9000);
+  if (!response.ok || !response.data) return null;
+  return {
+    id: video.id,
+    title: String(response.data.title || video.title || "Vidéo CloverPit"),
+    channel: String(response.data.author_name || video.channel || "YouTube"),
+    why: video.why,
+    url: "https://www.youtube.com/watch?v=" + video.id
+  };
+}
+
+/** Recherche : le modèle liste des vidéos, l'app ne garde que celles qui existent. */
+async function aiVideoSearch(query) {
+  const config = chatConfig();
+  if (!config) return { videos: [], error: "no-key" };
+
+  let text = "";
+  try {
+    text = await callChatModel(
+      config,
+      [{ role: "user", content: "Recherche YouTube : " + query }],
+      videoSearchPrompt(query)
+    );
+  } catch (err) {
+    return { videos: [], error: (err && err.message) || "erreur inconnue" };
+  }
+
+  const proposed = parseVideoList(text).slice(0, 6);
+  if (!proposed.length) return { videos: [], error: "" };
+  const checked = await Promise.all(proposed.map((video) => verifyYoutubeVideo(video).catch(() => null)));
+  return { videos: checked.filter(Boolean), error: "" };
+}
+
+/** Carte cliquable d'une vidéo YouTube. */
+function youtubeHitHtml(video) {
+  return '<a class="home-hit yt-hit" href="' + escapeHtml(video.url) + '" target="_blank" rel="noopener noreferrer">' +
+    '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + encodeURIComponent(video.id) + '/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+    '<span class="hit-body">' +
+      '<span class="hit-title">' + escapeHtml(video.title) + '</span>' +
+      '<span class="hit-meta">' + escapeHtml(video.channel) + ' · YouTube</span>' +
+      (video.why ? '<span class="hit-sum">' + escapeHtml(video.why) + '</span>' : '') +
+    '</span>' +
+  '</a>';
+}
+
+/** Recherche de l'accueil : vidéos YouTube trouvées par l'IA, affichées directement. */
+async function runHomeSearch(rawQuery) {
   const host = $("#homeSearchResults");
   if (!host) return;
   const query = String(rawQuery == null ? "" : rawQuery).trim();
@@ -2180,34 +2246,52 @@ function runHomeSearch(rawQuery) {
     return;
   }
 
-  const found = searchVideos(query);
-  const isFallback = found.length === 0;
-  const hits = (isFallback ? pickVideoSample(VIDEOS, 3) : found.slice(0, 4));
-
-  const rows = hits.map((video) => {
-    const art = VIDEO_CATEGORY[video.category] || VIDEO_CATEGORY.STRATÉGIE;
-    return '<button class="home-hit" type="button" data-play="' + escapeHtml(video.id) + '">' +
-      '<span class="glyph" aria-hidden="true" style="background:' + art + ';border-radius:3px;padding:2px 5px;font-size:.72rem;">▶</span>' +
-      '<span class="hit-body">' +
-        '<span class="hit-title">' + escapeHtml(video.title) + '</span>' +
-        '<span class="hit-meta">' + escapeHtml(video.channel) + ' · ' + escapeHtml(video.category) + ' · ' + escapeHtml(video.duration || "VOD") + '</span>' +
-        '<span class="hit-sum">' + escapeHtml(video.summary) + '</span>' +
-      '</span>' +
-    '</button>';
-  }).join("");
-
+  const token = ++homeSearchState.token;
   host.hidden = false;
+
+  if (!chatConfig()) {
+    host.innerHTML =
+      '<div class="home-status"><strong>Aucune clé IA configurée.</strong>' +
+        '<span>La recherche interroge l\'IA pour lister des vidéos YouTube sur CloverPit.</span>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-open-ai>Configurer la clé API</button>' +
+      '</div>' +
+      '<div class="home-search-actions">' +
+        '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeSearchUrl(query)) + '" target="_blank" rel="noopener noreferrer">Ouvrir la recherche YouTube</a>' +
+      '</div>';
+    return;
+  }
+
+  host.innerHTML = '<div class="home-status loading">Recherche de vidéos YouTube sur « ' + escapeHtml(query) + ' »…</div>';
+
+  const result = await aiVideoSearch(query);
+  if (token !== homeSearchState.token) return;
+
+  if (result.error && result.error !== "no-key") {
+    host.innerHTML =
+      '<div class="home-status"><strong>Recherche impossible.</strong><span>' + escapeHtml(result.error) + '</span></div>' +
+      '<div class="home-search-actions">' +
+        '<button class="btn btn-primary btn-sm" type="button" data-retry="' + escapeHtml(query) + '">Réessayer</button>' +
+        '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeSearchUrl(query)) + '" target="_blank" rel="noopener noreferrer">Ouvrir la recherche YouTube</a>' +
+      '</div>';
+    return;
+  }
+
+  if (!result.videos.length) {
+    host.innerHTML =
+      '<div class="home-status"><strong>Aucune vidéo vérifiée pour cette recherche.</strong>' +
+        '<span>Reformule la demande ou ouvre YouTube directement.</span></div>' +
+      '<div class="home-search-actions">' +
+        '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeSearchUrl(query)) + '" target="_blank" rel="noopener noreferrer">Ouvrir la recherche YouTube</a>' +
+      '</div>';
+    return;
+  }
+
   host.innerHTML =
-    '<div class="hit-meta" style="color:var(--muted);">' +
-      (isFallback
-        ? 'Aucune vidéo du hub ne contient « ' + escapeHtml(query) + ' » mot pour mot — voici une sélection CloverPit à voir, et la recherche YouTube ci-dessous reste cadrée sur le jeu.'
-        : found.length + ' vidéo' + (found.length > 1 ? 's' : '') + ' CloverPit pour « ' + escapeHtml(query) + ' »') +
-    '</div>' +
-    rows +
+    '<div class="home-status">' + result.videos.length + ' vidéo' + (result.videos.length > 1 ? 's' : '') +
+      ' YouTube pour « ' + escapeHtml(query) + ' »</div>' +
+    result.videos.map(youtubeHitHtml).join("") +
     '<div class="home-search-actions">' +
-      '<a class="btn btn-primary btn-sm" href="' + escapeHtml(youtubeScopedUrl(query, "fr")) + '" target="_blank" rel="noopener noreferrer">YouTube — CloverPit (FR)</a>' +
-      '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeScopedUrl(query, "en")) + '" target="_blank" rel="noopener noreferrer">YouTube — CloverPit (EN)</a>' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-ask="' + escapeHtml(query) + '">Demander au chat IA</button>' +
+      '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeSearchUrl(query)) + '" target="_blank" rel="noopener noreferrer">Voir plus sur YouTube</a>' +
     '</div>';
 }
 
@@ -3352,8 +3436,8 @@ function closeChatPanel() {
  * Appelle le fournisseur configuré en mode chat.
  * Retourne le texte de la réponse ou lève une erreur lisible.
  */
-async function callChatModel(config, messages) {
-  const system = chatSystemPrompt();
+async function callChatModel(config, messages, systemOverride) {
+  const system = systemOverride || chatSystemPrompt();
   const provider = config.provider;
   const model = config.activeModel;
   const history = messages.slice(-10);
@@ -4099,18 +4183,16 @@ function bindEvents() {
     toast("Conversation effacée.", "", 2000);
   });
 
-  /* Accueil : recherche cadrée CloverPit + sélection vidéo */
+  /* Accueil : recherche YouTube par IA + sélection vidéo */
   $("#homeSearchForm").addEventListener("submit", (event) => {
     event.preventDefault();
     runHomeSearch($("#homeSearch").value);
   });
   $("#homeSearch").addEventListener("input", debounce((event) => {
     const value = String(event.target.value || "").trim();
-    if (value.length >= 2) runHomeSearch(value);
-    else {
-      const host = $("#homeSearchResults");
-      if (host) { host.hidden = true; host.innerHTML = ""; }
-    }
+    if (value.length >= 2) return;
+    const host = $("#homeSearchResults");
+    if (host) { host.hidden = true; host.innerHTML = ""; }
   }, 220));
   $("#homeSuggest").addEventListener("click", (event) => {
     const chip = event.target.closest("[data-query]");
@@ -4119,14 +4201,10 @@ function bindEvents() {
     runHomeSearch(chip.dataset.query);
   });
   $("#homeSearchResults").addEventListener("click", (event) => {
-    const play = event.target.closest("[data-play]");
-    if (play) { openVideo(play.dataset.play); return; }
-    const ask = event.target.closest("[data-ask]");
-    if (ask) {
-      openChatPanel();
-      const input = $("#chatInput");
-      if (input) input.value = "Sur CloverPit : " + ask.dataset.ask;
-    }
+    const openAi = event.target.closest("[data-open-ai]");
+    if (openAi) { openAiPanel(); return; }
+    const retry = event.target.closest("[data-retry]");
+    if (retry) runHomeSearch(retry.dataset.retry);
   });
   $("#btnShuffleVideos").addEventListener("click", () => {
     videoState.seed = Math.random();
