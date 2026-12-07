@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.1.1">
+<meta name="app-version" content="1.1.2">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -1084,7 +1084,7 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.1.1</span>
+    <span class="brand-version mono" id="headerVersion">v1.1.2</span>
   </div>
 
   <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
@@ -1141,7 +1141,7 @@ canvas{display:block;width:100%;height:auto;}
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.1.1</span>
+      <span class="mono" id="drawerVersion">v1.1.2</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1596,6 +1596,7 @@ canvas{display:block;width:100%;height:auto;}
 <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
 <script>
+(function () {
 'use strict';
 /* ============================================================
    CloverTool — Application compagnon CloverPit
@@ -1603,7 +1604,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.1.2";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -1614,7 +1615,9 @@ const LS = {
   GH: "gh_config",
   AI: "ai_config",
   LAST_CHECK: "last_check",
-  UPDATE_LOG: "update_log"
+  UPDATE_LOG: "update_log",
+  OVERRIDE_ATTEMPT: "override_attempt",
+  OVERRIDE_OK: "override_ok"
 };
 const CACHE_NAME = "clovertool-app-v1";
 const CACHE_KEY_META = "__clovertool_meta__";
@@ -3321,9 +3324,36 @@ async function readSelfOverride() {
   return candidates[0];
 }
 
+/** Supprime toute copie de code téléchargée et revient au fichier embarqué. */
+async function purgeSelfOverride(reason) {
+  try { await idbDelete(SELF_IDB_KEY); } catch (err) { /* ignore */ }
+  try { window.localStorage.removeItem(SELF_LS_KEY); } catch (err) { /* ignore */ }
+  try {
+    if ("caches" in window) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.delete(appRootUrl());
+    }
+  } catch (err) { /* ignore */ }
+  try { sessionStorage.removeItem("clovertool.bootedOverride"); } catch (err) { /* ignore */ }
+  Store.remove(LS.OVERRIDE_ATTEMPT);
+  Store.remove(LS.OVERRIDE_OK);
+  logUpdate("Override annulé", reason || "démarrage non confirmé");
+}
+
 /** Au démarrage : applique un override plus récent que le fichier servi. */
 async function applySelfOverride() {
   try {
+    /* 0. Auto-réparation : si une bascule précédente n'a jamais confirmé son
+       démarrage (marqueur OVERRIDE_OK absent ou différent), la copie est
+       considérée comme cassée. On la jette et on repart du fichier embarqué.
+       L'app ne peut donc plus rester bloquée sur une mise à jour ratée. */
+    const attempt = Store.get(LS.OVERRIDE_ATTEMPT, null);
+    const confirmed = Store.get(LS.OVERRIDE_OK, null);
+    if (attempt && attempt.version && attempt.version !== confirmed) {
+      await purgeSelfOverride("v" + attempt.version + " n'a pas démarré — copie locale supprimée");
+      return false;
+    }
+
     const candidate = await readSelfOverride();
     if (!candidate) return false;
     if (cmpVersion(candidate.version, APP_VERSION) <= 0) return false;
@@ -3333,6 +3363,17 @@ async function applySelfOverride() {
     try { alreadyBooted = sessionStorage.getItem("clovertool.bootedOverride"); } catch (err) { alreadyBooted = null; }
     if (alreadyBooted === marker) return false;
     try { sessionStorage.setItem("clovertool.bootedOverride", marker); } catch (err) { /* ignore */ }
+
+    Store.set(LS.OVERRIDE_ATTEMPT, { version: candidate.version, source: candidate.source, at: new Date().toISOString() });
+    window.__clovertoolBooted = null;
+
+    /* Filet de sécurité : si le nouveau document ne signale pas son démarrage
+       en quelques secondes, on jette la copie et on relance sur l'embarqué. */
+    setTimeout(() => {
+      if (window.__clovertoolBooted === candidate.version) return;
+      purgeSelfOverride("v" + candidate.version + " n'a pas démarré — retour au fichier embarqué")
+        .then(() => restartApplication());
+    }, 7000);
 
     logUpdate("Override", "bascule vers v" + candidate.version + " (" + candidate.source + ")");
     document.open("text/html", "replace");
@@ -3392,6 +3433,14 @@ async function performUpdate() {
   }
 
   const html = updateState.pendingHtml;
+
+  // Un fichier tronqué (réseau coupé) casserait l'app : on refuse net.
+  if (typeof html !== "string" || !/<script/i.test(html) || html.indexOf("</html>") < 0) {
+    toast("Fichier de mise à jour incomplet — installation annulée.", "err", 5200);
+    logUpdate("Installation", "refusée : fichier incomplet");
+    return;
+  }
+
   const version = updateState.remoteVersion || extractVersion(html) || "?";
   const installBtn = $("#btnInstallUpdate");
   const laterBtn = $("#btnLaterUpdate");
@@ -4190,6 +4239,10 @@ function init() {
   runCalculator();
   runSimulator();
 
+  // Démarrage confirmé : le filet de sécurité de l'override peut se désarmer.
+  window.__clovertoolBooted = APP_VERSION;
+  Store.set(LS.OVERRIDE_OK, APP_VERSION);
+
   // Vérification automatique de mise à jour au lancement (API GitHub, sans cache)
   setTimeout(() => { checkForUpdates({ manual: false }); }, 1200);
 }
@@ -4207,6 +4260,7 @@ if (document.readyState === "loading") {
 } else {
   boot();
 }
+})();
 </script>
 </body>
 </html>
