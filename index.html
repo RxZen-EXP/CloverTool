@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="1.2.1">
+<meta name="app-version" content="1.2.2">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="CloverTool — compagnon CloverPit : calculateur de probabilités, base de synergies, simulateur de dette et guides vidéo.">
@@ -152,6 +152,13 @@ img{max-width:100%;display:block;}
   opacity:.5;
 }
 
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-left:auto;
+  flex:0 0 auto;
+}
 .icon-btn{
   position:relative;
   display:grid;
@@ -1036,6 +1043,7 @@ canvas{display:block;width:100%;height:auto;}
 .home-suggest{margin-top:11px;gap:6px;}
 .home-suggest .chip{font-size:.72rem;padding:5px 9px;}
 .home-results{margin-top:14px;border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:8px;}
+.home-results[hidden]{display:none!important;}
 .home-hit{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:#15151b;border:1px solid var(--line);border-radius:3px;padding:9px 11px;color:var(--txt);cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease);}
 .home-hit:hover{border-color:#4a4a58;background:#1b1b23;}
 .home-hit .glyph{color:var(--red-hi);font-size:.95rem;line-height:1.2;}
@@ -1069,6 +1077,12 @@ canvas{display:block;width:100%;height:auto;}
 .chat-form textarea{flex:1 1 auto;resize:none;min-height:44px;max-height:130px;}
 .chat-form .btn{flex:0 0 auto;height:42px;}
 .chat-typing{font-size:.74rem;color:var(--muted);font-style:italic;}
+@media (max-width:420px){
+  .brand{left:auto;right:112px;transform:none;max-width:calc(100vw - 190px);}
+  .brand-name{overflow:hidden;text-overflow:ellipsis;}
+  .brand-name{font-size:.9rem;gap:5px;}
+  .brand-name .clover{display:none;}
+}
 @media (max-width:820px){
   .home-grid{grid-template-columns:1fr;}
   .home-search-row{flex-wrap:wrap;}
@@ -1136,17 +1150,19 @@ canvas{display:block;width:100%;height:auto;}
       <svg class="clover" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 11.2A3.2 3.2 0 1 0 8.4 6.6 3.2 3.2 0 0 0 6.9 12a3.2 3.2 0 0 0 2.4 5.4A3.2 3.2 0 0 0 12 14.8a3.2 3.2 0 0 0 2.7 2.6 3.2 3.2 0 0 0 2.4-5.4 3.2 3.2 0 0 0-1.5-5.4 3.2 3.2 0 0 0-3.6 4.6Z"/><path d="M11.2 14.6h1.6l.5 5.2c0 .8-2.6.8-2.6 0l.5-5.2Z"/></svg>
       CloverTool
     </span>
-    <span class="brand-version mono" id="headerVersion">v1.2.1</span>
+    <span class="brand-version mono" id="headerVersion">v1.2.2</span>
   </div>
 
-  <button class="icon-btn" id="btnChat" type="button" aria-label="Ouvrir le chat IA CloverPit" aria-expanded="false" aria-controls="chatPanel">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.5-.7L3 21l1.8-5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
-  </button>
+  <div class="header-actions">
+    <button class="icon-btn" id="btnChat" type="button" aria-label="Ouvrir le chat IA CloverPit" aria-expanded="false" aria-controls="chatPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.5-.7L3 21l1.8-5A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+    </button>
 
-  <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m17 4 3 3"/><path d="m14 7 2.5 2.5"/></svg>
-    <span class="dot hidden" id="apiKeyDot" aria-hidden="true"></span>
-  </button>
+    <button class="icon-btn" id="btnApiKey" type="button" aria-label="Configurer les clés API IA" aria-expanded="false" aria-controls="aiPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m17 4 3 3"/><path d="m14 7 2.5 2.5"/></svg>
+      <span class="dot hidden" id="apiKeyDot" aria-hidden="true"></span>
+    </button>
+  </div>
 </header>
 
 <!-- ===================== DRAWER ===================== -->
@@ -1185,7 +1201,7 @@ canvas{display:block;width:100%;height:auto;}
     </nav>
     <div class="drawer-meta">
       <span>CloverTool</span>
-      <span class="mono" id="drawerVersion">v1.2.1</span>
+      <span class="mono" id="drawerVersion">v1.2.2</span>
       <span>·</span>
       <span>Données locales</span>
     </div>
@@ -1511,7 +1527,7 @@ canvas{display:block;width:100%;height:auto;}
    ============================================================ */
 
 /* ---------- Métadonnée de version (source de vérité) ---------- */
-const APP_VERSION = "1.2.1";
+const APP_VERSION = "1.2.2";
 
 /* ============================================================
    0. CONSTANTES & RÉFÉRENCES DOM
@@ -2028,16 +2044,17 @@ const HOME_TIPS = [
   "Les charmes sans emplacement (Car Battery, Garbage de chirurgie) sont gratuits en place : ce sont les meilleurs achats quand tes emplacements saturent.",
   "Le téléphone peut te donner de l'espace, des valeurs ou des restocks : note ce que tu as choisi, les effets à double déclenchement en profitent.",
   "Un restock de boutique n'est pas toujours bon : si un item trop cher pour toi vient d'apparaître, le reroll le remplace définitivement.",
-  "Les charmes sacrés se déclenchent sur des seuils (999, patterns, répétitions) : construis autour d'eux plutôt que de les prendre en passant.",
+  "Le 666 est un piège, pas un jackpot : trois 6 alignés à partir de la deadline 3 et tu perds l'argent du round (puis toute ta trésorerie à partir de la deadline 7). Holy Bible et Rosary sont les seules protections.",
   "La chirurgie fabrique des charmes sur mesure : elle sert à combler un trou de build, pas à collectionner.",
   "Avant la deadline la plus chère, arrête d'acheter : la trésorerie qui paie la dette compte plus que le dernier charme.",
   "Les intérêts composés ne se voient pas tout de suite : ils deviennent décisifs sur les deadlines tardives, pas au tour 2.",
-  "Un effet conditionnel sans condition remplie est un emplacement perdu : vérifie que ton build déclenche vraiment le bouton rouge, les 5+ patterns ou les 999.",
+  "Un effet conditionnel sans condition remplie est un emplacement perdu : vérifie que ton build déclenche vraiment le bouton rouge, les 5+ patterns ou les 666.",
   "Les symboles rares ne valent que si tu peux les aligner : regarde ton rouleau avant de monter leur valeur."
 ];
 
 const HOME_PULSE = [
   "Le scaling multiplicatif de CloverPit n'est pas une option : les paliers de dette sont exponentiels, une stratégie linéaire finit toujours par céder.",
+  "Le 999 n'existe qu'après la vraie fin : le 666 se transforme alors en 9. Avant ça, le 666 reste un piège qui efface tes gains du round.",
   "Un charme qui double un déclenchement (type bouton rouge) vaut plus que deux charmes séparés : il multiplie tout ce que tu as déjà construit.",
   "Les emplacements sont la vraie monnaie du jeu : chaque charme sans emplacement est un gain net sur toute la run.",
   "Les patterns de 4+ symboles sont le seuil de la plupart des effets de scaling : construis tes rouleaux autour de ce seuil.",
@@ -2118,15 +2135,41 @@ function videoHaystack(video) {
 
 /**
  * URL YouTube verrouillée sur CloverPit : le mot-clé est toujours ajouté,
- * même si l'utilisateur ne l'a pas tapé. Filtre « Vidéo » + interface FR.
+ * même si l'utilisateur ne l'a pas tapé. Filtre « Vidéo » + interface FR/EN.
  */
-function youtubeScopedUrl(rawQuery) {
+function youtubeScopedUrl(rawQuery, lang) {
   const cleaned = String(rawQuery == null ? "" : rawQuery).replace(/clover\s*pit/gi, " ").replace(/\s+/g, " ").trim();
   const query = (cleaned ? cleaned + " " : "") + "CloverPit";
-  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) + "&sp=EgIQAQ%3D%3D&hl=fr";
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) +
+    "&sp=EgIQAQ%3D%3D&hl=" + (lang === "en" ? "en" : "fr");
 }
 
-/** Recherche locale (catalogue FR/EN) + lien YouTube cadré CloverPit. */
+/**
+ * Recherche dans le catalogue CloverPit (FR/EN uniquement).
+ * Score par mot : titre > chaîne/catégorie > résumé/points.
+ * Un mot suffit pour proposer un résultat : pas de liste vide.
+ */
+function searchVideos(query) {
+  const words = normalizeSearch(query).split(" ").filter(Boolean);
+  if (!words.length) return [];
+  const scored = [];
+  VIDEOS.forEach((video) => {
+    const title = normalizeSearch(video.title);
+    const meta = normalizeSearch(video.channel + " " + video.category);
+    const body = normalizeSearch(video.summary + " " + (video.points || []).join(" "));
+    let score = 0;
+    words.forEach((word) => {
+      if (title.indexOf(word) >= 0) score += 4;
+      else if (meta.indexOf(word) >= 0) score += 2;
+      else if (body.indexOf(word) >= 0) score += 1;
+    });
+    if (score > 0) scored.push({ video: video, score: score });
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((entry) => entry.video);
+}
+
+/** Recherche de l'accueil : résultats locaux cliquables + liens YouTube cadrés. */
 function runHomeSearch(rawQuery) {
   const host = $("#homeSearchResults");
   if (!host) return;
@@ -2137,31 +2180,33 @@ function runHomeSearch(rawQuery) {
     return;
   }
 
-  const words = normalizeSearch(query).split(" ").filter(Boolean);
-  const hits = VIDEOS.filter((video) => {
-    const hay = videoHaystack(video);
-    return words.every((word) => hay.indexOf(word) >= 0);
-  }).slice(0, 4);
+  const found = searchVideos(query);
+  const isFallback = found.length === 0;
+  const hits = (isFallback ? pickVideoSample(VIDEOS, 3) : found.slice(0, 4));
 
-  const rows = hits.map((video) =>
-    '<button class="home-hit" type="button" data-play="' + escapeHtml(video.id) + '">' +
-      '<span class="glyph" aria-hidden="true">▶</span>' +
+  const rows = hits.map((video) => {
+    const art = VIDEO_CATEGORY[video.category] || VIDEO_CATEGORY.STRATÉGIE;
+    return '<button class="home-hit" type="button" data-play="' + escapeHtml(video.id) + '">' +
+      '<span class="glyph" aria-hidden="true" style="background:' + art + ';border-radius:3px;padding:2px 5px;font-size:.72rem;">▶</span>' +
       '<span class="hit-body">' +
         '<span class="hit-title">' + escapeHtml(video.title) + '</span>' +
-        '<span class="hit-meta">' + escapeHtml(video.channel) + ' · ' + escapeHtml(video.category) + '</span>' +
+        '<span class="hit-meta">' + escapeHtml(video.channel) + ' · ' + escapeHtml(video.category) + ' · ' + escapeHtml(video.duration || "VOD") + '</span>' +
         '<span class="hit-sum">' + escapeHtml(video.summary) + '</span>' +
       '</span>' +
-    '</button>'
-  ).join("");
-
-  const ytUrl = youtubeScopedUrl(query);
+    '</button>';
+  }).join("");
 
   host.hidden = false;
   host.innerHTML =
-    '<div class="hit-meta" style="color:var(--muted);">Résultats CloverPit pour « ' + escapeHtml(query) + ' »</div>' +
-    (rows || '<div class="chat-empty">Aucune vidéo du hub ne correspond mot pour mot. La recherche YouTube ci-dessous reste cadrée sur CloverPit.</div>') +
+    '<div class="hit-meta" style="color:var(--muted);">' +
+      (isFallback
+        ? 'Aucune vidéo du hub ne contient « ' + escapeHtml(query) + ' » mot pour mot — voici une sélection CloverPit à voir, et la recherche YouTube ci-dessous reste cadrée sur le jeu.'
+        : found.length + ' vidéo' + (found.length > 1 ? 's' : '') + ' CloverPit pour « ' + escapeHtml(query) + ' »') +
+    '</div>' +
+    rows +
     '<div class="home-search-actions">' +
-      '<a class="btn btn-primary btn-sm" href="' + escapeHtml(ytUrl) + '" target="_blank" rel="noopener noreferrer">Chercher sur YouTube (CloverPit · FR/EN)</a>' +
+      '<a class="btn btn-primary btn-sm" href="' + escapeHtml(youtubeScopedUrl(query, "fr")) + '" target="_blank" rel="noopener noreferrer">YouTube — CloverPit (FR)</a>' +
+      '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(youtubeScopedUrl(query, "en")) + '" target="_blank" rel="noopener noreferrer">YouTube — CloverPit (EN)</a>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-ask="' + escapeHtml(query) + '">Demander au chat IA</button>' +
     '</div>';
 }
@@ -2203,7 +2248,7 @@ const CHARMS = [
   { n: "Very Big Mushroom", t: "SSS", r: "Légendaire", c: 3, k: "scaling", d: "15+ patterns dans un spin : double la valeur de tous les symboles jusqu'à la fin de la deadline.", w: "Le multiplicateur le plus large du jeu, et il tient toute la deadline." },
   { n: "Nuclear Button", t: "SS", r: "Légendaire", c: 4, k: "mult", d: "Tous les charmes déclenchés par le bouton rouge se déclenchent une fois de plus (-1 emplacement).", w: "Double tous les effets à bouton rouge — mais il coûte un emplacement et ne vaut que si ton build en a déjà. À prendre quand le moteur est là, pas avant." },
   { n: "Megaphone", t: "SSS", r: "Légendaire", c: 7, k: "eco", d: "Toutes les capacités choisies au téléphone se déclenchent une fois de plus (-1 emplacement).", w: "Tu doubles chaque appel de la run : valeurs, multiplicateurs, espace, restocks." },
-  { n: "D6", t: "B", r: "Rare", c: 2, k: "boutique", d: "Restock gratuit de la boutique à la fin de chaque round.", w: "Un restock gratuit par round, mais il remplace la boutique : impossible de garder un charme trop cher en réserve, et tu ne choisis pas ce qui revient. Confort réel, jamais un moteur de run — à prendre seulement quand tu as des tickets à perdre." },
+  { n: "D6", t: "B", r: "Rare", c: 2, k: "boutique", d: "Réassort gratuit de la boutique à la fin de chaque round : la boutique est remplacée immédiatement.", w: "Le réassort est gratuit, mais il remplace la boutique : impossible de garder un charme trop cher pour plus tard, et tu ne choisis pas ce qui revient. Confort réel, jamais un moteur de run." },
   { n: "Eternity", t: "SSS", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 scoré : +1 répétition de pattern jusqu'à la fin du round (cumulable).", w: "Répétition cumulable : chaque 999 multiplie tous les patterns du round. Charme sacré, donc à prendre les yeux fermés." },
 
   { n: "Tarot Deck", t: "S", r: "Rare", c: 2, k: "mult", d: "Multiplicateur de symboles +1 par charme déclenché dans un spin ; remis à 0 si rien ne déclenche.", w: "Monte très vite sur un build à déclenchements, mais retombe à zéro dès un spin muet : puissant et instable, donc pas un socle." },
@@ -2257,7 +2302,7 @@ const CHARMS = [
   { n: "Dark Lotus", t: "A", r: "Légendaire", c: 3, k: "mult", d: "Multiplicateur de symboles +X, X = valeur de revente totale des charmes sur la table.", w: "Avec CloverField et un gros plateau, ça devient un multiplicateur à deux chiffres." },
   { n: "Book of Shadows", t: "A", r: "Rare", c: 2, k: "chance", d: "+1,5 % de chance de 666 ; chaque 666 donne +3, puis +2, +1, +0 spins (reset au round).", w: "Les 666 deviennent une source de spins : un moteur à rounds gratuits." },
   { n: "Gabihbb'h", t: "A", r: "Peu commun", c: 2, k: "mult", d: "Chaque 666 : multiplicateur de symboles ×2 jusqu'à la fin du round.", w: "Un ×2 sur tout le round à chaque 666, pour 2 tickets." },
-  { n: "Possessed Cell Phone", t: "A", r: "Rare", c: 1, k: "survie", d: "Bouton rouge : +1 spin gratuit à partir de la 3e deadline (cumulable).", w: "Des spins gratuits cumulables : le meilleur carburant de milieu de run." },
+  { n: "Possessed Cell Phone", t: "A", r: "Rare", c: 1, k: "survie", d: "Bouton rouge : garantit un 666 au spin suivant, à partir de la 3e deadline (les 666 s'accumulent).", w: "Le seul moyen de déclencher un 666 volontairement : indispensable pour les builds 666, dangereux dans tous les autres." },
   { n: "Naughty Dealer", t: "A", r: "Rare", c: 3, k: "eco", d: "+5 % de chance de modificateur Jeton, +1 % par spin à 7+ patterns (max 15 %).", w: "Le Jeton paie la moitié de ton intérêt par symbologie : très fort en build intérêts." },
   { n: "Avarice", t: "A", r: "Sacré", c: 0, k: "eco", d: "+20 % de chance de modificateur Investisseur, +2 % de chance de 666.", w: "Le meilleur bonus de modificateur du jeu, et la pénalité 666 se compense ailleurs." },
   { n: "Adam's Ribcage", t: "A", r: "Sacré", c: 0, k: "sacre", d: "Chaque 999 : double la valeur des patterns jusqu'à la fin du round.", w: "Un ×2 cumulable sur les patterns, sans emplacement." },
@@ -2275,7 +2320,7 @@ const CHARMS = [
   { n: "VIP Card", s: 1, t: "A", r: "Chirurgie", c: "Dear Diary + Fidelity Card", k: "boutique", d: "Déclenchement aléatoire 40 % : chaque charme acheté a une chance de restocker son propre slot.", w: "Transforme la boutique en distributeur : plus de choix, donc de meilleurs builds." },
   { n: "Cosmic Cat", s: 1, t: "A", r: "Chirurgie", c: "Les 3 chats", k: "eco", d: "+10 % de modificateur Investisseur, +5 % par round à 3+ patterns, et gagne ton intérêt à chaque déclenchement.", w: "Build intérêts premium : monte tout seul et paie en continu." },
   { n: "Sin", s: 1, t: "A", r: "Chirurgie", c: "Corpse (Jambe droite) + Evil Deal", k: "eco", d: "Fin de round : double coins et tickets ; fin de deadline : remet les deux à zéro.", w: "Doublement massif, à condition de tout dépenser avant la fin de la deadline." },
-  { n: "Lust", s: 1, t: "A", r: "Chirurgie", c: "Lover 1 + Lover 2", k: "sacre", d: "999 garanti au dernier spin des 2 premiers rounds de chaque deadline ; +30 % de Revanche sur tout le dernier round.", w: "Deux 999 garantis par deadline : la porte d'entrée des charmes sacrés." },
+  { n: "Lust", s: 1, t: "A", r: "Chirurgie", c: "Lover 1 + Lover 2", k: "sacre", d: "666 garanti au dernier spin des 2 premiers rounds de chaque deadline ; +30 % de Revanche sur tout le dernier round.", w: "Deux 666 garantis par deadline, sans emplacement : la porte d'entrée des builds 666." },
 
   { n: "Lucky Cat", t: "SS", r: "Commun", c: 1, k: "eco", d: "3+ patterns dans un spin : gagne un montant égal à ton intérêt.", w: "3+ patterns dans un spin = un montant égal à ton intérêt : 1 ticket qui devient une pompe à revenus dès que ta banque monte. Faible au tour 2, décisif ensuite." },
   { n: "Chonky Cat", t: "B", r: "Peu commun", c: 2, k: "eco", d: "7+ patterns dans un spin : gagne 2× ton intérêt.", w: "Le palier intermédiaire des chats : bon avec un plateau déjà chargé." },
@@ -2301,7 +2346,7 @@ const CHARMS = [
   { n: "Green Pepper", t: "A", r: "Commun", c: 2, k: "chance", d: "Déclenchement aléatoire 15 % : +7 Luck ce spin (défaussé après 9 activations).", w: "15 % de chance de +7 Luck : couplé à Horseshoe, ça devient une vraie pompe à Luck." },
   { n: "Bell Pepper", t: "B", r: "Rare", c: 3, k: "chance", d: "Déclenchement aléatoire 10 % : +2 Luck par restock effectué dans la deadline.", w: "Avec beaucoup de restocks gratuits, la Luck grimpe très haut." },
   { n: "Necronomicon", t: "B", r: "Peu commun", c: 3, k: "mult", d: "Multiplicateur de patterns +2, +3 % de chance de voir un 666.", w: "+2 de multiplicateur de patterns direct, pour 3 tickets." },
-  { n: "Holy Bible", t: "C", r: "Commun", c: 1, k: "survie", d: "Transforme un 666 en symboles normaux (50 % de défausse).", w: "1 ticket pour annuler les 666, mais seulement une fois sur deux : un pansement contre la malchance, pas une stratégie." },
+  { n: "Holy Bible", t: "C", r: "Commun", c: 1, k: "survie", d: "Transforme un 666 en symboles normaux ; 50 % de chance d'être défaussée ensuite.", w: "1 ticket pour annuler le symbole-piège : la vraie assurance anti-666, à garder tant que tu n'exploites pas le 666." },
   { n: "Baphomet", t: "B", r: "Légendaire", c: 3, k: "scaling", d: "Chaque 666 : double la valeur des patterns « Above » et « Below », en permanence.", w: "Scaling permanent sur deux patterns, mais dépend des 666." },
   { n: "Cross", t: "B", r: "Légendaire", c: 4, k: "survie", d: "Bouton rouge : retourne la croix ; passif +0 qui monte de 1, face cachée +3 % de 666.", w: "Un multiplicateur lent, mais qui ne coûte rien à faire tourner." },
   { n: "Rosary", t: "B", r: "Commun", c: 1, k: "survie", d: "Déclenchement aléatoire 35 % : annule un 666.", w: "Assurance anti-666 à 1 ticket, moins fiable que la Bible." },
@@ -2333,8 +2378,8 @@ const CHARMS = [
   { n: "Platinum Record", s: 1, t: "B", r: "Chirurgie", c: "Disc A + B + C", k: "chance", d: "Tous les 2 spins : +7 Luck, force Zig & Zag, ou +1 répétition de pattern pour ce spin.", w: "Transforme trois charmes inutiles en moteur de chance régulier." },
   { n: "Cat Toy", s: 1, t: "B", r: "Chirurgie", c: "Cat Food + Toy Train", k: "survie", d: "3 spins consécutifs sans gain : +2 spins avec +8 Luck.", w: "Un bon rattrapage des séries creuses, sans changer la run." },
   { n: "Mad Emperor", s: 1, t: "B", r: "Chirurgie", c: "Greedy King + Naughty Dealer + Raging Capitalist", k: "mult", d: "+10 % de chance d'appliquer un modificateur quelconque, +10 % par autre charme de chirurgie sur la table.", w: "Devient excellent sur un plateau full chirurgie, moyen sinon." },
-  { n: "Magic Potion", s: 1, t: "B", r: "Chirurgie", c: "Scratch and Hope + Expired Meds", k: "chance", d: "Le symbole le plus précieux apparaît +4, et change à chaque deadline.", w: "Une apparition massive du symbole cher : très fort, mais instable." },
-  { n: "RWD Cart", s: 1, t: "B", r: "Chirurgie", c: "Shopping Cart + Fake Coin", k: "eco", d: "Sans emplacement : double tes tickets (10 % de chance de les remettre à 0).", w: "Double ton stock de tickets gratuitement, avec un risque acceptable." },
+  { n: "Magic Potion", s: 1, t: "B", r: "Chirurgie", c: "Scratch and Hope + Expired Meds", k: "chance", d: "Un symbole (tiré au hasard) apparaît +4 ; il change à chaque deadline.", w: "Un bonus de fréquence important, mais sur un symbole qui bouge : à jouer large, pas comme un moteur ciblé." },
+  { n: "RWD Cart", s: 1, t: "B", r: "Chirurgie", c: "Shopping Cart + Fake Coin", k: "eco", d: "Sans emplacement : double le nombre de restocks gratuits (10 % de chance de les remettre à 0 ; si tu en as 0, tu en gagnes 2).", w: "Double une ressource limitée et ne prend aucun emplacement : le meilleur support des builds à restocks." },
   { n: "Exotic Matter", s: 1, t: "B", r: "Chirurgie", c: "Electricity Meter + Potato Battery + Super Capacitor + Dynamo", k: "survie", d: "Les charmes à bouton rouge sont rechargés à bloc avant chaque spin, mais la dette double à chaque activation du bouton.", w: "Un bouton rouge illimité, au prix d'une dette qui explose : risqué." },
 
   { n: "One Trick Pony", t: "C", r: "Rare", c: 2, k: "survie", d: "Offre 1 jackpot au round suivant, puis se défausse.", w: "Un seul jackpot pour 2 tickets et un emplacement : trop peu." },
@@ -2480,7 +2525,7 @@ function renderTierLegend() {
   host.innerHTML = TIER_META.map((meta) =>
     '<div class="combo-row"><span class="rank">' + meta.key + '</span><span>' + escapeHtml(meta.desc) + '</span></div>'
   ).join("") +
-    '<div class="combo-row"><span class="rank">i</span><span><strong>Notes de méthode</strong> — classement refondu pour des runs de dette standard (survie puis scaling), croisé avec le consensus des guides avancés et des tier lists vidéo spécialisées CloverPit (Pro Game Guides, Power Up Gaming, Game Rant, Roonby, Destructoid) : les effets, raretés et coûts viennent du wiki, le rang reste une appréciation de build. Le <strong>D6</strong> est volontairement hors du sommet : son restock gratuit remplace la boutique et t\'empêche de garder un charme trop cher pour plus tard. Les prix ne sont plus affichés dans la liste — ils restent dans la fiche de chaque charme. Cinq charmes non implémentés dans le jeu (All In, Steps Counter, Wolf, l\'ancien Garbage et l\'ancien Black Pepper) ne sont pas classés ici.</span></div>';
+    '<div class="combo-row"><span class="rank">i</span><span><strong>Notes de méthode</strong> — classement refondu pour des runs de dette standard (survie puis scaling), croisé avec le consensus des guides avancés et des tier lists vidéo spécialisées CloverPit (Pro Game Guides, Power Up Gaming, Game Rant, Roonby, Destructoid) : les effets, raretés et coûts viennent du wiki, le rang reste une appréciation de build. Le <strong>D6</strong> est volontairement hors du sommet : son restock gratuit remplace la boutique et t\'empêche de garder un charme trop cher pour plus tard. Le 666 (symbole-piège dès la deadline 3) et le 999 (symbole sacré d\'après la vraie fin) sont deux choses distinctes : les fiches respectent cette distinction. Les prix ne sont plus affichés dans la liste — ils restent dans la fiche de chaque charme. Cinq charmes non implémentés dans le jeu (All In, Steps Counter, Wolf, l\'ancien Garbage et l\'ancien Black Pepper) ne sont pas classés ici.</span></div>';
 }
 
 /* ============================================================
@@ -3154,6 +3199,7 @@ async function performUpdate() {
 const CHAT_SOURCES = [
   "CloverPit Wiki (communautaire de référence) — https://cloverpit.wiki.gg/wiki/CloverPit_Wiki",
   "CloverPit Wiki, page Lucky Charms (effets, raretés, coûts) — https://cloverpit.wiki.gg/wiki/Lucky_Charms",
+  "CloverPit Wiki, machine à sous et symbole 666 — https://cloverpit.wiki.gg/wiki/Slot_Machine",
   "Guide Steam « CloverPit : charmes et raretés » — https://steamcommunity.com/sharedfiles/filedetails/?id=3577735332",
   "CloverPit Wiki (Fandom, secours pour les noms/raretés) — https://cloverpit-panik.fandom.com/wiki/Lucky_Charms"
 ];
@@ -3202,6 +3248,8 @@ function chatSystemPrompt() {
     "- La dette augmente à chaque deadline ; si les gains du round ne couvrent pas la somme due, la run s'arrête.",
     "- La boutique vend des charmes coûtant des tickets ; les emplacements sont limités, certains charmes n'en consomment aucun.",
     "- Les effets « jusqu'à la fin du round » se réinitialisent, les effets « jusqu'à la fin de la deadline » portent plus loin, les effets permanents sont les plus rares.",
+    "- Le 666 (trois 6) est un SYMBOLE-PIÈGE : à partir de la deadline 3, environ 1,5 % de chance par spin ; il retire l'argent gagné dans le round (et toute la trésorerie à partir de la deadline 7) et place une pièce de cadavre dans un tiroir. Holy Bible (50 %) et Rosary (35 %) peuvent l'annuler.",
+    "- Le 999 est le SYMBOLE SACRÉ : il n'apparaît qu'après la vraie fin, quand les 6 deviennent des 9. Les charmes sacrés (Eternity, Adam's Ribcage, Ophanim Wheels, Holy Spirit) se déclenchent sur un 999, jamais sur un 666.",
     "- Les patterns de 4+ symboles, les 999 scorés, les 5+ patterns par spin et le bouton rouge sont les déclencheurs les plus fréquents.",
     "- La chirurgie fabrique des charmes à partir d'autres charmes ; les charmes sacrés se débloquent par des conditions de run.",
     "- Le scaling multiplicatif (valeurs de symboles × multiplicateurs de pattern × intérêts) bat toujours le gain plat sur les deadlines tardives.",
@@ -4058,7 +4106,7 @@ function bindEvents() {
   });
   $("#homeSearch").addEventListener("input", debounce((event) => {
     const value = String(event.target.value || "").trim();
-    if (value.length >= 3) runHomeSearch(value);
+    if (value.length >= 2) runHomeSearch(value);
     else {
       const host = $("#homeSearchResults");
       if (host) { host.hidden = true; host.innerHTML = ""; }
